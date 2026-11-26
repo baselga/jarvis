@@ -12,4 +12,7 @@ Lo que se deja para más adelante a sabiendas. Cada entrada: qué pasa, por qué
 ## Mejoras posibles
 
 - **Búsqueda sin índice:** `unaccent(col) ILIKE …` recorre la tabla entera, porque `unaccent` no es `IMMUTABLE` y no se puede indexar. Con unos cientos de libros no se nota. Si la biblioteca crece mucho: un wrapper `IMMUTABLE` de `unaccent` + índice `pg_trgm` sobre él. _(tarea 18)_
+- **Lista «por leer»:** el diseño de la web la tenía («pendiente»), pero no existe en el modelo. Sería una entidad nueva en la API (libro + miembro + fecha). _(entrevista de la fase 2)_
+- **Estado de lectura en el listado de libros:** `GET /books` no trae lecturas, así que la web solo muestra «leyendo/leído» en la ficha y en «mis lecturas». Si se quiere en la tabla: un campo `myReading` en el listado o un filtro `readingStatus`. _(entrevista de la fase 2)_
+- **Tests e2e de la web:** uno con Playwright contra el Docker real («login → crear libro → prestarlo»). Da mucha confianza, pero añade navegadores en Docker y datos de prueba. _(entrevista de la fase 2)_
 - **OpenAPI con cuerpo opcional marcado como obligatorio:** en `POST /loans/{id}/return` y `POST /books/{id}/readings` el cuerpo es opcional (`.nullish()`), pero `/docs/json` dice `requestBody.required: true` (`@fastify/swagger` lo fija siempre que hay `schema.body`). Solo es documentación: el cliente tipado usa `@jarvis/schemas`. Si algún cliente se genera desde el OpenAPI, un `transformObject` en `registerOpenApi` que ponga `required: false` cuando el esquema es `nullable`. _(tarea 21)_
