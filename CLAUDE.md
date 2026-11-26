@@ -5,8 +5,8 @@ Asistente doméstico tipo Alexa con IA, alojado en un servidor en casa. Proyecto
 Objetivos, arquitectura y fases completos: `docs/PLAN.md` (léelo solo al empezar una fase, no en cada tarea).
 Estado del proyecto: `docs/fases/fase-N.md` (un resumen por fase terminada).
 Deuda técnica y mejoras pendientes: `docs/deuda.md` (apunta ahí lo que se deja para más adelante).
-Fase activa: ninguna (siguiente: 2)
-Tarea activa: ninguna
+Fase activa: 2
+Tarea activa: ninguna (siguiente: 1)
 
 ## Forma de trabajar
 
@@ -23,6 +23,7 @@ Tarea activa: ninguna
 - Backend: Node + Fastify + Zod · ORM: Drizzle · BD: PostgreSQL
 - IA: Vercel AI SDK (tool calling, streaming, proveedor intercambiable)
 - Front: React + Vite + TanStack Query
+- Navegadores: solo modernos. Una función de HTML, CSS o JS se puede usar si lleva al menos 2 meses en la versión estable de los principales (Chrome, Edge, Firefox y Safari, también en móvil); sin polyfills ni alternativas para navegadores antiguos.
 - Infra: Docker Compose + Caddy · Voz (futuro): Python en `voice/`
 
 ## Estructura
