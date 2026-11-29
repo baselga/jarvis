@@ -1,0 +1,100 @@
+# Rutas: router, URL y sesión
+
+Léela si añades o cambias una ruta, sus search params o su loader, o tocas la sesión, las guardas por rol, el login/logout o las páginas de 404. Cómo se piden los datos y se tratan los errores está en `datos.md`.
+
+## Árbol de rutas
+
+Rutas por ficheros en `src/routes/` (TanStack Router). Segmentos en español; `route.tsx` es el layout de su carpeta (pinta un `<Outlet>`).
+
+```
+__root.tsx                        createRootRouteWithContext<{ queryClient: QueryClient }>(); notFoundComponent global
+index.tsx                         → redirect a /gestion/libros (hasta la fase 3)
+login.tsx                         search { redirect? }; con sesión → redirect al destino
+gestion/route.tsx                 beforeLoad: sesión (ver abajo); AppShell + <Outlet>
+gestion/index.tsx                 → redirect a /gestion/libros
+gestion/libros/index.tsx          listado (search: q, authorId, genreId, sagaId, loaned, page)
+gestion/libros/nuevo.tsx          alta
+gestion/libros/$bookId/index.tsx  ficha
+gestion/libros/$bookId/editar.tsx edición
+gestion/catalogo/index.tsx        → redirect a autores
+gestion/catalogo/autores.tsx      una ruta fina por tipo que pasa su configuración a la
+gestion/catalogo/generos.tsx      pantalla genérica de features/catalog (search tipado por
+gestion/catalogo/sagas.tsx        ruta, sin parámetro dinámico que validar)
+gestion/lecturas.tsx              search { scope: 'mine' | 'house', page }
+gestion/usuarios.tsx              solo admin
+gestion/cuenta.tsx                no para invitado
+```
+
+- **Rutas finas:** el archivo de ruta declara params, `validateSearch`, `beforeLoad`, `loader` y una página que compone componentes de `features/<tema>/`. La lógica y los componentes grandes van a la feature.
+- **`routeTree.gen.ts`** lo genera el plugin de Vite al guardar: no se edita a mano.
+
+## Search params
+
+- **`validateSearch` con un esquema Zod.** Zod 4 implementa Standard Schema: se pasa tal cual, sin adaptador. Si el esquema lo comparten varias rutas o componentes, va a `features/<tema>/search.ts`.
+- **Cada campo con `.catch()`:** una URL mal escrita cae en el valor por defecto en vez de romper la página. `page` con `z.coerce.number().int().min(1).catch(1)`; los opcionales con `.optional().catch(undefined)`.
+- **Los valores por defecto no se escriben en la URL:** `search: { middlewares: [stripSearchParams(defaults)] }` (`/gestion/libros`, no `/gestion/libros?page=1`).
+- **Nombres:** los de la API (`q`, `authorId`, `genreId`, `sagaId`, `loaned`); los que solo son de la interfaz, en inglés (`page`, `scope`).
+
+```ts
+const bookSearchSchema = z.object({
+  q: z.string().optional().catch(undefined),
+  authorId: z.uuid().optional().catch(undefined),
+  genreId: z.uuid().optional().catch(undefined),
+  sagaId: z.uuid().optional().catch(undefined),
+  loaned: z.boolean().optional().catch(undefined),
+  page: z.coerce.number().int().min(1).catch(1),
+});
+```
+
+## De la URL a la consulta
+
+- **Una función por listado** convierte los search params en la query de la API: `toBookListQuery(search)` calcula `limit = PAGE_SIZE` (50, el de la API) y `offset = (page - 1) * PAGE_SIZE`, y quita lo vacío (`q: ''`). Vive junto al esquema de search params.
+- **`loaderDeps`** devuelve solo lo que usa el loader: si cambia otra cosa de la URL, el loader no se vuelve a ejecutar.
+
+## Cambiar filtros
+
+- `navigate({ search: (prev) => ({ ...prev, authorId, page: undefined }) })`: todo cambio de filtro vuelve a la página 1.
+- **Caja de búsqueda:** su texto vive en `useState` y escribe `q` en la URL con 300 ms de espera y `replace: true`, para no llenar el historial con cada letra.
+
+## Loader
+
+```ts
+export const Route = createFileRoute('/gestion/libros/')({
+  validateSearch: bookSearchSchema,
+  loaderDeps: ({ search }) => toBookListQuery(search),
+  loader: ({ context, deps }) => context.queryClient.ensureQueryData(bookQueries.list(deps)),
+  component: BooksPage,
+});
+```
+
+- El componente lee con `useSuspenseQuery(bookQueries.list(…))` con las **mismas opciones** que el loader: los datos ya están en caché y no hay estado de carga que tratar.
+- Varias consultas en una ruta: `Promise.all([...ensureQueryData])` (salen en paralelo).
+- Con `defaultPreload: 'intent'`, pasar el ratón por un `<Link>` ya ejecuta el loader de destino. Con `defaultPreloadStaleTime: 0`, cada preload pasa por el loader y quien decide si pedir es el `staleTime` de Query: una sola caché, en vez de que el router guarde además 30 s su propio resultado.
+- Mientras carga la ruta siguiente se sigue viendo la actual; el `pendingComponent` solo aparece si tarda (por defecto, 1 s).
+
+## Sesión y guardas
+
+- **`gestion/route.tsx`**, en `beforeLoad`: `await context.queryClient.ensureQueryData(sessionQuery)`. Si falla con un `401` (`isApiError(error, 401)`), `throw redirect({ to: '/login', search: { redirect: location.href } })`; cualquier otro error se relanza. Si va bien, devuelve `{ user }`, que queda en el contexto de las rutas hijas.
+- **Rutas por rol** (`usuarios`, `cuenta`): en su `beforeLoad`, `can(context.user.role, acción)`; si no, `throw redirect({ to: '/gestion/libros' })`.
+- **Los componentes no leen el usuario del contexto** (es una foto del momento de navegar): usan `useSession()` de `features/session/`, que lee la consulta `['session']` y ve, p. ej., un cambio de nombre.
+- `sessionQuery` lleva `meta: { handles401: true }`: el `401` de su primera carga lo resuelve el `beforeLoad`, no la vía global. Si ya tiene datos (se refresca al volver a la pestaña o tras invalidarla), su `401` sí va por la vía global al login (ver `datos.md`).
+
+## Login y logout
+
+- **`login.tsx`:** si ya hay sesión (en `beforeLoad`), redirige al destino.
+- **Al entrar con éxito:** `queryClient.setQueryData(sessionQuery.queryKey, { user })` con el `user` de la respuesta y navegar a `redirect` o, si no hay, a `/gestion/libros`.
+- **`redirect` solo se acepta si es del mismo origen:** `new URL(redirect, location.origin).origin === location.origin`; si no, se ignora. Evita una _redirección abierta_: un enlace a nuestra web que acaba en otro sitio. Comprobar a mano que «empieza por `/` y no por `//`» no basta: los navegadores leen `\` como `/`, y `/\otro-sitio.com` es `//otro-sitio.com`.
+- **Logout:** `POST /auth/logout`, `queryClient.clear()` y navegar a `/login`. El `401` global hace lo mismo sin el `POST` (ver `datos.md`).
+
+## 404 y errores de ruta
+
+- **Ficha que no existe:** el loader recibe un `ApiError` `404` y lanza `notFound()`; la ruta pinta su `notFoundComponent`.
+  ```ts
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(bookQueries.detail(params.bookId)).catch((error) => {
+      if (isApiError(error, 404)) throw notFound();
+      throw error;
+    }),
+  ```
+- **URL que no existe:** cae en el `notFoundComponent` de `__root.tsx`.
+- **El resto de errores** van al `errorComponent` de la ruta (`components/route-error.tsx`, ver `datos.md`).

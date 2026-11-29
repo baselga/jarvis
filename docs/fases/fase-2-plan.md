@@ -33,7 +33,7 @@ Cinco bloques: **2a** arquitectura y diseño (documentación), **2b** base (clie
 
 ### 2a — Arquitectura y diseño (sin código)
 
-1. [ ] **Arquitectura de la web:** `docs/web.md` (para el usuario, como `docs/backend.md`: las piezas y cómo encajan web, `api-client`, `schemas` y API; el viaje de un clic hasta la API y de vuelta; por qué cada decisión) y `apps/web/CLAUDE.md` (convenciones para programar). Fija: estructura de carpetas, dónde vive cada tipo de estado (tabla «cada estado en su sitio»), dónde viven rutas, consultas y mutaciones (claves de TanStack Query, invalidación), la sesión (`/auth/me` en el contexto del router), el manejo de errores (`401` → login, `400`/`409` → formulario o aviso, `503`), los permisos en la interfaz, los esquemas de formulario y los nombres. Actualiza «Estructura» del `CLAUDE.md` raíz.
+1. [x] **Arquitectura de la web:** `docs/web.md` (para el usuario, como `docs/backend.md`: las piezas y cómo encajan web, `api-client`, `schemas` y API; el viaje de un clic hasta la API y de vuelta; por qué cada decisión) y `apps/web/CLAUDE.md` (convenciones para programar). Fija: estructura de carpetas, dónde vive cada tipo de estado (tabla «cada estado en su sitio»), dónde viven rutas, consultas y mutaciones (claves de TanStack Query, invalidación), la sesión (`/auth/me` en el contexto del router), el manejo de errores (`401` → login, `400`/`409` → formulario o aviso, `503`), los permisos en la interfaz, los esquemas de formulario y los nombres. Actualiza «Estructura» del `CLAUDE.md` raíz.
 2. [ ] **Guía de diseño:** `apps/web/docs/diseno.md` a partir del canvas: tokens (colores con nombre, tipografía, espaciado, alto mínimo 44 px, sin esquinas redondeadas), inventario de componentes con su origen (shadcn retocado o propio) y variantes, y patrones (diálogos y confirmaciones, avisos por código de error, errores en formularios, estado vacío, solo lectura, móvil). Enlaza el canvas y cada vista con su tarea.
 
 ### 2b — Base
@@ -86,3 +86,6 @@ Cinco bloques: **2a** arquitectura y diseño (documentación), **2b** base (clie
 ## Notas
 
 - La deuda técnica y las mejoras pendientes se apuntan en `docs/deuda.md`, no aquí.
+- Los nombres que fijan las guías de `apps/web/docs/` (`api.<recurso>.list/get/create/update/delete`, `<recurso>Queries`, `use<Verbo><Recurso>`, claves `['<recurso>', …]`) se siguen en las tareas 3–16; si una tarea cambia alguno, actualiza la guía y `docs/web.md`.
+- Pendiente para la tarea 3: si `api.books.list` acepta `BookListQuery` (tipo de salida, `limit`/`offset` obligatorios) o el de entrada; `api.loans.create(bookId, body)` es un nombre provisional (el endpoint es `POST /books/:id/loans`).
+- `.prettierignore` excluye `*.md`: las tablas de las guías se formatean con `prettier --write --ignore-path /dev/null <archivo>`.
