@@ -11,7 +11,7 @@ Este archivo tiene lo que vale para cualquier cambio. Los patrones de cada tema 
 | Formularios: esquemas, valores iniciales, envío, errores en el formulario   | `docs/formularios.md` |
 | Aspecto, componentes, patrones de interfaz (diálogos, avisos, vacío, móvil) | `docs/diseno.md`      |
 
-Una pantalla nueva suele necesitar `rutas.md` y `datos.md` (y `formularios.md` si edita algo). `diseno.md` llega en la tarea 2 de la fase 2.
+Una pantalla nueva suele necesitar `rutas.md` y `datos.md` (y `formularios.md` si edita algo).
 
 ## Estructura
 
@@ -26,9 +26,11 @@ src/routes/           Rutas por ficheros (segmentos en español). Finas: params,
 src/features/<tema>/  session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
                       queries.ts (queryOptions + hooks de mutación), components/, <x>-form.ts (esquema de
                       formulario y conversión a la petición), search.ts (esquema de search params si se comparte).
-src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn). (5)
+src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn) y native-select.tsx. (5)
 src/components/layout/ Maquetación propia: AuthLayout (6), AppShell, TopNav, StatusBar, Sidebar (7), Panel, PageHeader (5).
-src/components/       Otros compartidos propios: combobox (11), confirmación, estado vacío, route-error.tsx (error de ruta).
+src/components/       Otros compartidos propios: lavi-sprite (5), route-error (6), search-box, pagination,
+                      empty-state, confirm-dialog (8), filter-chip (9), tag, back-link, rating,
+                      description-list (10), combobox (11). Inventario en docs/diseno.md.
 src/lib/              api.ts (instancia del cliente, 4), query-client.ts (4; errores en 6), errors.ts (6),
                       permissions.ts (7), zod.ts (5), utils.ts (cn, 5).
 src/test/             setup.ts, server.ts (MSW), render.tsx (helpers), fixtures.ts (usuarios por rol). (4; fixtures en 6)
@@ -55,7 +57,7 @@ docs/                 Guías por tema (ver la tabla de arriba).
 - **Imports directos al archivo**, sin `index.ts` que reexporten. Una feature puede importar el `queries.ts` de otra; lo que comparten varias features va a `components/`.
 - **Enlaces y navegación tipados:** `<Link to="/gestion/libros/$bookId" params={{ bookId }}>` y `navigate({ to, params, search })`, nunca URLs armadas a mano.
 - **Permisos en la interfaz:** `can(role, action)` de `lib/permissions.ts` (tarea 7), espejo de la tabla de `docs/dominio.md`. Lo que el rol no puede hacer se **oculta**, no se deshabilita. Es cosmético: quien decide es la API (`403`). Acciones: `library:write` (libros, catálogo y préstamos), `readings:write-own`, `account:edit`, `users:manage` (la tarea 7 puede ajustarlas y actualiza esta línea).
-- **Navegadores modernos** (regla del `CLAUDE.md` raíz). **Solo tema oscuro.**
+- **Navegadores modernos** (regla del `CLAUDE.md` raíz, salvo `appearance: base-select`, ver `docs/diseno.md`). **Solo tema oscuro.**
 
 ## Nombres
 
