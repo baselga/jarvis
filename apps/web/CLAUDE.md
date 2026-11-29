@@ -1,0 +1,83 @@
+# apps/web — convenciones
+
+Web de gestión de la casa (React + Vite + TanStack Router y Query + Tailwind v4 + shadcn/ui). Conoce la API por `docs/api-contrato.md` y `docs/dominio.md` del raíz, nunca leyendo `apps/api`. Tipos desde `@jarvis/schemas`; peticiones solo con `@jarvis/api-client`.
+
+Este archivo tiene lo que vale para cualquier cambio. Los patrones de cada tema están en `docs/`: lee solo las guías de lo que vayas a tocar. Cómo está hecha la web y por qué, para personas: `docs/web.md` del raíz (no hace falta leerlo para programar).
+
+| Si vas a tocar…                                                             | Lee                   |
+| --------------------------------------------------------------------------- | --------------------- |
+| Rutas, search params, loaders, sesión, guardas, login/logout, 404           | `docs/rutas.md`       |
+| Consultas, mutaciones, claves e invalidación, errores de la API             | `docs/datos.md`       |
+| Formularios: esquemas, valores iniciales, envío, errores en el formulario   | `docs/formularios.md` |
+| Aspecto, componentes, patrones de interfaz (diálogos, avisos, vacío, móvil) | `docs/diseno.md`      |
+
+Una pantalla nueva suele necesitar `rutas.md` y `datos.md` (y `formularios.md` si edita algo). `diseno.md` llega en la tarea 2 de la fase 2.
+
+## Estructura
+
+El código llega desde la tarea 4 de la fase 2; entre paréntesis, la tarea en que aparece cada pieza.
+
+```
+src/main.tsx          Arranque: importa lib/zod.ts (lo primero), crea queryClient y router, monta providers y <Toaster>. (4; 5 y 6 lo completan)
+src/router.tsx        createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent', defaultPreloadStaleTime: 0 }) y el `Register` del router. (4)
+src/routeTree.gen.ts  Generado por el plugin de Vite. Versionado; fuera de Prettier y ESLint. No se edita. (4)
+src/routes/           Rutas por ficheros (segmentos en español). Finas: params, validateSearch, beforeLoad,
+                      loader y la página, que compone componentes de features/. Árbol en docs/rutas.md. (4 y siguientes)
+src/features/<tema>/  session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
+                      queries.ts (queryOptions + hooks de mutación), components/, <x>-form.ts (esquema de
+                      formulario y conversión a la petición), search.ts (esquema de search params si se comparte).
+src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn). (5)
+src/components/layout/ Maquetación propia: AuthLayout (6), AppShell, TopNav, StatusBar, Sidebar (7), Panel, PageHeader (5).
+src/components/       Otros compartidos propios: combobox (11), confirmación, estado vacío, route-error.tsx (error de ruta).
+src/lib/              api.ts (instancia del cliente, 4), query-client.ts (4; errores en 6), errors.ts (6),
+                      permissions.ts (7), zod.ts (5), utils.ts (cn, 5).
+src/test/             setup.ts, server.ts (MSW), render.tsx (helpers), fixtures.ts (usuarios por rol). (4; fixtures en 6)
+src/index.css         Tailwind y tema (@theme), según docs/diseno.md. (4; tema en 5)
+docs/                 Guías por tema (ver la tabla de arriba).
+```
+
+## Cada estado en su sitio
+
+| Estado                                            | Dónde vive                                 |
+| ------------------------------------------------- | ------------------------------------------ |
+| Datos del servidor                                | TanStack Query                             |
+| Sesión (quién soy)                                | La consulta `['session']` (`useSession()`) |
+| Filtros, página, pestaña, recurso abierto         | URL (search params / params)               |
+| Formularios                                       | react-hook-form                            |
+| Interfaz local (diálogo abierto, fila en edición) | `useState`                                 |
+| Avisos                                            | Sonner (`toast`)                           |
+
+- No copies datos de una consulta a `useState`, salvo como valores iniciales de un formulario: serían dos fuentes de verdad y la copia se queda vieja al invalidar.
+- Sin librería de estado global (Zustand, Redux). Se añade solo si aparece estado del cliente compartido entre partes lejanas que no encaje en la tabla (candidatos: chat en la fase 3, voz en la 6).
+
+## Reglas que valen siempre
+
+- **Imports directos al archivo**, sin `index.ts` que reexporten. Una feature puede importar el `queries.ts` de otra; lo que comparten varias features va a `components/`.
+- **Enlaces y navegación tipados:** `<Link to="/gestion/libros/$bookId" params={{ bookId }}>` y `navigate({ to, params, search })`, nunca URLs armadas a mano.
+- **Permisos en la interfaz:** `can(role, action)` de `lib/permissions.ts` (tarea 7), espejo de la tabla de `docs/dominio.md`. Lo que el rol no puede hacer se **oculta**, no se deshabilita. Es cosmético: quien decide es la API (`403`). Acciones: `library:write` (libros, catálogo y préstamos), `readings:write-own`, `account:edit`, `users:manage` (la tarea 7 puede ajustarlas y actualiza esta línea).
+- **Navegadores modernos** (regla del `CLAUDE.md` raíz). **Solo tema oscuro.**
+
+## Nombres
+
+- Archivos en kebab-case, también los componentes (`book-table.tsx` exporta `BookTable`).
+- Segmentos de URL en español (`/gestion/libros/nuevo`); identificadores en inglés; textos de la interfaz y comentarios en español.
+- Factorías de consultas `<recurso>Queries` (`bookQueries.list(…)`, `bookQueries.detail(id)`); la de la sesión es `sessionQuery`.
+- Hooks de mutación `use<Verbo><Recurso>` (`useCreateBook`, `useReturnLoan`).
+- Esquemas de formulario `<X>FormSchema` en `features/<tema>/<x>-form.ts` (`BookFormSchema` en `book-form.ts`).
+
+## Tests
+
+- Vitest + Testing Library + MSW, archivo junto al código (`foo.tsx` → `foo.test.tsx`).
+- MSW intercepta `fetch` en la red: el test usa el api-client, Query y el router reales; solo cambia la respuesta. `onUnhandledRequest: 'error'` (una petición sin handler rompe el test) y handlers por defecto en `src/test/server.ts`; cada test sobrescribe los suyos con `server.use(…)`.
+- `QueryClient` nuevo por test con `retry: false` (helpers de `src/test/render.tsx`); usuarios por rol en `src/test/fixtures.ts`.
+- Buscar por rol y texto accesible (`getByRole`, `getByLabelText`), sin snapshots.
+- Qué se prueba: lo que fija el plan de la fase (sesión y `401` en la tarea 6, permisos en la 7) y lógica pura que lo merezca (p. ej. las conversiones de `<x>-form.ts`).
+- Ejecutar: `pnpm --filter @jarvis/web test`.
+
+## Desarrollo
+
+Lo monta la tarea 4.
+
+- Servicio `web` en Compose: servidor de Vite en `http://localhost:5173`.
+- **Proxy:** Vite reenvía `/api/*` a `API_PROXY_TARGET` quitando el prefijo (`http://api:3000` en Docker, `http://localhost:3000` desde el host). El navegador solo ve un origen: sin CORS y con la cookie funcionando como en producción.
+- **Lint:** `eslint-plugin-react-hooks` y `@tanstack/eslint-plugin-query` (avisa, p. ej., de variables que usa `queryFn` y faltan en la clave).
