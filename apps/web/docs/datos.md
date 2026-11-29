@@ -83,14 +83,14 @@ Si una pantalla nueva muestra datos de otro recurso, añádelo a esta tabla.
   - `503` y fallos de red: «Jarvis no responde, prueba en un momento».
   - `500` y lo demás: «Algo ha fallado».
 
-| Código        | Consulta                                   | Mutación                                                                                |
-| ------------- | ------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `401`         | al login                                   | al login                                                                                |
-| `400` / `409` | —                                          | desde un formulario: en el formulario; desde un botón o diálogo: aviso con el `message` |
-| `403`         | `errorComponent`                           | aviso                                                                                   |
-| `404`         | `notFound()` en el loader                  | aviso con el `message`                                                                  |
-| `500`         | `errorComponent`                           | aviso                                                                                   |
-| `503` / red   | reintenta 2 veces y luego `errorComponent` | aviso                                                                                   |
+| Código        | Consulta                                   | Mutación                                                                                     |
+| ------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `401`         | al login                                   | al login                                                                                     |
+| `400` / `409` | —                                          | desde un formulario: en el formulario; desde un botón o confirmación: aviso con el `message` |
+| `403`         | `errorComponent`                           | aviso                                                                                        |
+| `404`         | `notFound()` en el loader                  | aviso con el `message`                                                                       |
+| `500`         | `errorComponent`                           | aviso                                                                                        |
+| `503` / red   | reintenta 2 veces y luego `errorComponent` | aviso                                                                                        |
 
 **Dónde se hace:** `createQueryClient({ onUnauthorized })` pone `onError` en `QueryCache` y `MutationCache`:
 

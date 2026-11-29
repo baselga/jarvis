@@ -20,7 +20,7 @@ El navegador solo habla con la web: lo que empieza por `/api` lo reenvía el ser
 - **TanStack Router:** rutas por ficheros (`src/routes/`) con tipos de punta a punta: un `<Link>` a una ruta que no existe, o con un parámetro que falta, no compila. Valida los search params y pide los datos de una ruta antes de pintarla (`loader`).
 - **TanStack Query:** la caché de los datos del servidor. Sabe qué se ha pedido, cuándo se ha quedado viejo y qué hay que volver a pedir. Sustituye al `useEffect` + `fetch` + `useState` de toda la vida.
 - **react-hook-form:** estado y validación de los formularios, con el esquema Zod derivado de `@jarvis/schemas`.
-- **Tailwind + shadcn/ui:** estilos con clases y componentes accesibles que se copian al proyecto (`src/components/ui/`) y se retocan, en vez de una librería que se instala y no se toca. El aspecto se fija en la tarea 2 (`apps/web/docs/diseno.md`).
+- **Tailwind + shadcn/ui:** estilos con clases y componentes accesibles que se copian al proyecto (`src/components/ui/`) y se retocan, en vez de una librería que se instala y no se toca. El aspecto está en [`apps/web/docs/diseno.md`](../apps/web/docs/diseno.md) (ver «El aspecto»).
 - **Sonner:** los avisos (`toast.success('Libro creado')`).
 - **MSW** (solo tests): intercepta las peticiones `fetch` y responde lo que le diga el test.
 
@@ -81,6 +81,13 @@ Ejemplo: un adulto presta un libro desde su ficha.
 Por eso la sesión tampoco se copia a un contexto de React: es una consulta más (`GET /auth/me`), y un cambio de nombre se ve en toda la web con solo invalidarla.
 
 Tendría sentido un store si aparece estado del cliente compartido entre partes lejanas de la interfaz que no sea del servidor ni quepa en la URL. Candidatos: el chat (fase 3) y la voz (fase 6).
+
+## El aspecto
+
+- **Consola.** Monoespaciada, bordes finos, sin esquinas ni sombras, títulos como rutas (`~/libros`): una web de casa sin pretensiones, que se reconoce a primera vista y es fácil de mantener coherente.
+- **Tokens.** Los colores tienen nombre (`primary`, `muted-foreground`) y se definen una vez en `index.css`; los componentes usan la clase (`bg-primary`), nunca el hex. Cambiar un tono es cambiar una línea. Los nombres son los de shadcn para que sus componentes tomen el tema sin retocar sus clases.
+- **Glifos en vez de iconos** (`× ▾ ‹ › ⏎ ★`): van con la estética y ahorran una librería.
+- **Mejora progresiva.** El `<select>` se estila primero con lo que entiende cualquier navegador (`appearance: none` y una flecha dibujada) y después con `appearance: base-select`, que deja estilar también la lista. El navegador que aún no lo soporta ignora esa línea y se queda con lo anterior: no hace falta código para él.
 
 ## Por qué está organizada así
 
