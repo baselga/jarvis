@@ -35,7 +35,7 @@ En `src/lib/query-client.ts` (`createQueryClient`):
 
 - `staleTime` de 30 s: evita pedir dos veces lo que el loader o el preload acaban de traer.
 - `refetchOnWindowFocus` activado: al volver a la pestaña se refresca, y una sesión cerrada desde fuera se nota.
-- `retry` solo para `503` y fallos de red, como mucho 2 veces. Por defecto TanStack Query reintenta 3 veces cualquier error, también un `404`.
+- `retry` solo para `503` y fallos de red, como mucho 2 veces (`shouldRetry(failureCount, error)`, exportada y con tests). Por defecto TanStack Query reintenta 3 veces cualquier error, también un `404`.
 - Mutaciones sin reintento.
 
 ## Consultas secundarias

@@ -5,3 +5,8 @@ packages:
 # Dependencias a las que se permite ejecutar scripts de instalación.
 allowBuilds:
   esbuild: true
+
+# Sin reinstalar por su cuenta antes de `pnpm run`: en Docker, pnpm vería los
+# `node_modules` del host de los proyectos sin volumen anónimo y abortaría.
+# Tras cambiar dependencias: `pnpm install` (host) y `docker compose up -d --build -V`.
+verifyDepsBeforeRun: false
