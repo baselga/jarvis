@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    // Isomorfo: `fetch`, `Response` y `URLSearchParams` de DOM, sin `@types/node`.
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": ["src"]
+}

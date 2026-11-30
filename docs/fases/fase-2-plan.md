@@ -38,7 +38,7 @@ Cinco bloques: **2a** arquitectura y diseño (documentación), **2b** base (clie
 
 ### 2b — Base
 
-3. [ ] **`packages/api-client` (núcleo):** `createApiClient({ baseUrl, token? })`, función de petición común (JSON, `credentials: 'include'` o `Authorization: Bearer`, cuerpo vacío en `204`), query string sin `undefined` ni texto vacío, `ApiError` con `statusCode`/`message`, y las funciones de `auth`. Pasos de «Añadir una app o paquete» del `CLAUDE.md` raíz. Las tareas siguientes añaden las funciones de cada recurso según las necesitan.
+3. [x] **`packages/api-client` (núcleo):** `createApiClient({ baseUrl, token? })`, función de petición común (JSON, `credentials: 'include'` o `Authorization: Bearer`, cuerpo vacío en `204`), query string sin `undefined` ni texto vacío, `ApiError` con `statusCode`/`message`, y las funciones de `auth`. Pasos de «Añadir una app o paquete» del `CLAUDE.md` raíz. Las tareas siguientes añaden las funciones de cada recurso según las necesitan.
 4. [ ] **Esqueleto de `apps/web`:** Vite + React + TypeScript, TanStack Router y Query, Tailwind v4, proxy `/api` (destino por variable: `http://api:3000` en Docker), servicio `web` en Compose, ESLint con reglas de hooks, Vitest + Testing Library y `README.md` de la app, siguiendo la estructura de la tarea 1. Una página vacía que muestre el `/health` de la API a través del proxy.
 5. [ ] **Tema y componentes base:** tokens y fuentes según `diseno.md`, `shadcn init` con el tema (Button con las variantes del diseño, Input, Label, NativeSelect, Textarea, Checkbox, Dialog, AlertDialog, DropdownMenu, Sonner), `Panel`, `PageHeader`, `LaviSprite`, y Zod en español.
 6. [ ] **Login y sesión:** `/login` (`AuthLayout` con Lavi), `GET /auth/me` como fuente de la sesión, rutas de `/gestion` protegidas (sin sesión → login, y vuelta a donde ibas), cualquier `401` → login, logout.
@@ -87,6 +87,7 @@ Cinco bloques: **2a** arquitectura y diseño (documentación), **2b** base (clie
 
 - La deuda técnica y las mejoras pendientes se apuntan en `docs/deuda.md`, no aquí.
 - Los nombres que fijan las guías de `apps/web/docs/` (`api.<recurso>.list/get/create/update/delete`, `<recurso>Queries`, `use<Verbo><Recurso>`, claves `['<recurso>', …]`) se siguen en las tareas 3–16; si una tarea cambia alguno, actualiza la guía y `docs/web.md`.
-- Pendiente para la tarea 3: si `api.books.list` acepta `BookListQuery` (tipo de salida, `limit`/`offset` obligatorios) o el de entrada; `api.loans.create(bookId, body)` es un nombre provisional (el endpoint es `POST /books/:id/loans`).
+- Decidido en la tarea 3 (ver «Cliente de la API» en `apps/web/docs/datos.md`): los listados reciben el tipo de salida (`BookListQuery`, `limit`/`offset` obligatorios) y los endpoints anidados van en el recurso hijo (`api.loans.create(bookId, body)` para `POST /books/:id/loans`).
+- La tarea 4 hace los pasos 2 y 3 de «Añadir una app o paquete» (`COPY` en el `Dockerfile` de la web y volumen anónimo en Compose) para `packages/schemas` y `packages/api-client`: la tarea 3 no los hizo porque aún no los usaba ningún servicio.
 - En qué tarea llega cada componente y en qué archivo lo fija el inventario de `apps/web/docs/diseno.md` (p. ej. `Table`, `SearchBox`, `Pagination`, `EmptyState` y `ConfirmDialog` en la 8; `RouteError` en la 6).
 - `.prettierignore` excluye `*.md`: las tablas de las guías se formatean con `prettier --write --ignore-path /dev/null <archivo>`.
