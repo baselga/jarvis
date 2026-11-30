@@ -1,0 +1,6 @@
+// Solución: no comprueba nada por sí mismo; `tsc -b` recorre las dos referencias.
+// Así los tipos de Node (los de `vite.config.ts`) no llegan a `src/`.
+{
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+}

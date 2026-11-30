@@ -49,5 +49,27 @@ services:
       postgres:
         condition: service_healthy
 
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: dev
+    restart: unless-stopped
+    environment:
+      # El proxy de Vite reenvía `/api/*` aquí ("api" es el nombre del servicio).
+      API_PROXY_TARGET: http://api:3000
+    ports:
+      - '5173:5173'
+    volumes:
+      # Código del host montado para que Vite recargue al guardar.
+      - .:/app
+      # Los node_modules se quedan los de la imagen (ver el servicio `api`).
+      - /app/node_modules
+      - /app/apps/web/node_modules
+      - /app/packages/schemas/node_modules
+      - /app/packages/api-client/node_modules
+    depends_on:
+      - api
+
 volumes:
   postgres-data:

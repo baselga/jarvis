@@ -1,0 +1,13 @@
+// La configuración de Vite corre en Node: lleva sus tipos, aparte de `src/`.
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "noEmit": true,
+    "sourceMap": false
+  },
+  "include": ["vite.config.ts"]
+}

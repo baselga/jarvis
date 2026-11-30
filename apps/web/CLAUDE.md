@@ -19,11 +19,13 @@ El código llega desde la tarea 4 de la fase 2; entre paréntesis, la tarea en q
 
 ```
 src/main.tsx          Arranque: importa lib/zod.ts (lo primero), crea queryClient y router, monta providers y <Toaster>. (4; 5 y 6 lo completan)
-src/router.tsx        createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent', defaultPreloadStaleTime: 0 }) y el `Register` del router. (4)
+src/router.tsx        createAppRouter(queryClient, history?): createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent',
+                      defaultPreloadStaleTime: 0 }) y el `Register` del router. Factoría: los tests crean el suyo. (4)
 src/routeTree.gen.ts  Generado por el plugin de Vite. Versionado; fuera de Prettier y ESLint. No se edita. (4)
 src/routes/           Rutas por ficheros (segmentos en español). Finas: params, validateSearch, beforeLoad,
                       loader y la página, que compone componentes de features/. Árbol en docs/rutas.md. (4 y siguientes)
-src/features/<tema>/  session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
+                      estado.tsx: diagnóstico público (`/health` de la API por el proxy). (4)
+src/features/<tema>/  health (4), session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
                       queries.ts (queryOptions + hooks de mutación), components/, <x>-form.ts (esquema de
                       formulario y conversión a la petición), search.ts (esquema de search params si se comparte).
 src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn) y native-select.tsx. (5)
@@ -70,16 +72,17 @@ docs/                 Guías por tema (ver la tabla de arriba).
 ## Tests
 
 - Vitest + Testing Library + MSW, archivo junto al código (`foo.tsx` → `foo.test.tsx`).
-- MSW intercepta `fetch` en la red: el test usa el api-client, Query y el router reales; solo cambia la respuesta. `onUnhandledRequest: 'error'` (una petición sin handler rompe el test) y handlers por defecto en `src/test/server.ts`; cada test sobrescribe los suyos con `server.use(…)`.
-- `QueryClient` nuevo por test con `retry: false` (helpers de `src/test/render.tsx`); usuarios por rol en `src/test/fixtures.ts`.
+- MSW intercepta `fetch` en la red: el test usa el api-client, Query y el router reales; solo cambia la respuesta. `onUnhandledFrame: 'error'` (una petición sin handler rompe el test; en msw 3 ya no se llama `onUnhandledRequest`) y handlers por defecto en `src/test/server.ts`; cada test sobrescribe los suyos con `server.use(…)`.
+- `QueryClient` nuevo por test con `retry: false`: `renderRoute(path)` de `src/test/render.tsx` monta la app entera en esa URL (historial en memoria) y devuelve lo de `render` y el `router`. Usuarios por rol en `src/test/fixtures.ts`.
 - Buscar por rol y texto accesible (`getByRole`, `getByLabelText`), sin snapshots.
 - Qué se prueba: lo que fija el plan de la fase (sesión y `401` en la tarea 6, permisos en la 7) y lógica pura que lo merezca (p. ej. las conversiones de `<x>-form.ts`).
 - Ejecutar: `pnpm --filter @jarvis/web test`.
 
 ## Desarrollo
 
-Lo monta la tarea 4.
-
 - Servicio `web` en Compose: servidor de Vite en `http://localhost:5173`.
 - **Proxy:** Vite reenvía `/api/*` a `API_PROXY_TARGET` quitando el prefijo (`http://api:3000` en Docker, `http://localhost:3000` desde el host). El navegador solo ve un origen: sin CORS y con la cookie funcionando como en producción.
-- **Lint:** `eslint-plugin-react-hooks` y `@tanstack/eslint-plugin-query` (avisa, p. ej., de variables que usa `queryFn` y faltan en la clave).
+- **Lint:** bloque `apps/web/**` del `eslint.config.js` raíz: `eslint-plugin-react-hooks`, `@tanstack/eslint-plugin-query` (avisa, p. ej., de variables que usa `queryFn` y faltan en la clave) y `@tanstack/eslint-plugin-router` (orden de propiedades de `createFileRoute`). `only-throw-error` deja lanzar `redirect()` y `notFound()` del router.
+- **TypeScript:** `tsconfig.json` de solución con `tsconfig.app.json` (`src/`, tipos del navegador) y `tsconfig.node.json` (`vite.config.ts`, tipos de Node); `typecheck` es `tsc -b`. Una función exportada cuyo tipo inferido arrastre tipos internos de una librería necesita el tipo de retorno escrito (TS2883).
+- **Tests:** la configuración de Vitest está en `vite.config.ts` (jsdom, `src/test/setup.ts` y `NODE_ENV=test`, para que los devtools no se monten en los tests dentro del contenedor). Las URL relativas (`/api/health`) funcionan en los tests sin más: MSW las resuelve contra el `location` de jsdom.
+- **Devtools** de Query y del router en `__root.tsx`: solo se pintan con `NODE_ENV=development`.
