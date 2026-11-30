@@ -6,6 +6,8 @@ Léela si pides datos a la API, añades una consulta o una mutación, decides qu
 
 - **Una instancia,** `src/lib/api.ts`: `export const api = createApiClient({ baseUrl: '/api' })`. Sin `token`: el navegador manda la cookie (mismo origen, gracias al proxy).
 - **Funciones por recurso con nombres fijos:** `api.<recurso>.list(query)`, `.get(id)`, `.create(body)`, `.update(id, body)`, `.delete(id)`; las acciones, por su nombre (`api.loans.return(id, body)`). La tarea 3 crea las de `auth` y cada tarea añade las de su recurso en `packages/api-client`.
+- **Los endpoints anidados van en el recurso hijo,** con el id del padre primero: `POST /books/:id/loans` → `api.loans.create(bookId, body)`, `GET /books/:id/loans` → `api.loans.listByBook(bookId)`, `POST /books/:id/readings` → `api.readings.create(bookId, body)`. Así coinciden con la clave de caché (`['loans', …]`) y con lo que invalida la mutación.
+- **Los listados reciben la query de la API** (`BookListQuery`…, el tipo de salida del esquema) con `limit` y `offset` obligatorios: la página los calcula siempre y la clave de caché lleva exactamente lo que se envía.
 - Las respuestas ya vienen tipadas desde `@jarvis/schemas`: no anotes tipos a mano.
 
 ## Consultas
