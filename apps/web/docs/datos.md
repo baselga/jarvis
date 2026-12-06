@@ -35,7 +35,7 @@ En `src/lib/query-client.ts` (`createQueryClient`):
 
 - `staleTime` de 30 s: evita pedir dos veces lo que el loader o el preload acaban de traer.
 - `refetchOnWindowFocus` activado: al volver a la pestaña se refresca, y una sesión cerrada desde fuera se nota.
-- `retry` solo para `503` y fallos de red, como mucho 2 veces (`shouldRetry(failureCount, error)`, exportada y con tests). Por defecto TanStack Query reintenta 3 veces cualquier error, también un `404`.
+- `retry` solo para `503` y fallos de red, como mucho 2 veces (`shouldRetry(failureCount, error)`, exportada y con tests). Por defecto TanStack Query reintenta 3 veces cualquier error, también un `404`. Se puede cambiar con la opción `retry` de `createQueryClient`: los tests pasan `false` para ver un error al momento.
 - Mutaciones sin reintento.
 
 ## Consultas secundarias
@@ -94,10 +94,10 @@ Si una pantalla nueva muestra datos de otro recurso, añádelo a esta tabla.
 | `500`         | `errorComponent`                           | aviso                                                                                        |
 | `503` / red   | reintenta 2 veces y luego `errorComponent` | aviso                                                                                        |
 
-**Dónde se hace:** `createQueryClient({ onUnauthorized })` pone `onError` en `QueryCache` y `MutationCache`:
+**Dónde se hace:** `createQueryClient({ onUnauthorized, retry? })` pone `onError` en `QueryCache` y `MutationCache`:
 
-- **`401`** → llama a `onUnauthorized`, que `main.tsx` define como `queryClient.clear()` y `router.navigate` a `/login?redirect=…` (la ruta actual), salvo si la ruta actual ya es `/login` (`router.state.location.pathname`), que no hace nada: con la sesión caducada, al volver a la pestaña se refrescan a la vez todas las consultas activas y cada `401` la llama; sin esa comprobación habría varios `clear()` y `navigate` seguidos y el `redirect` podría quedar anidado (`/login?redirect=/login?redirect=…`). Excepción: `meta: { handles401: true }`, donde el `401` significa otra cosa:
-  - **La mutación de login:** credenciales malas. Siempre.
+- **`401`** → llama a `onUnauthorized`. Es `redirectToLogin(router)` de `router.tsx` (la usan `main.tsx` y `renderRoute()` de los tests, así el test prueba el mismo código que la app): `queryClient.clear()` y `router.navigate` a `/login?redirect=…` (la ruta actual), salvo si la ruta actual ya es `/login` (`router.state.location.pathname`), que no hace nada: con la sesión caducada, al volver a la pestaña se refrescan a la vez todas las consultas activas y cada `401` la llama; sin esa comprobación habría varios `clear()` y `navigate` seguidos y el `redirect` podría quedar anidado (`/login?redirect=/login?redirect=…`). Excepción: `meta: { handles401: true }`, donde el `401` significa otra cosa:
+  - **La mutación de login:** credenciales malas. Siempre. El formulario pinta un mensaje fijo de la web («Email o contraseña incorrectos»), no el `message` de la API.
   - **`sessionQuery`:** solo mientras aún no tiene datos (`query.state.data === undefined`), es decir, en la primera carga, cuyo `401` resuelve el `beforeLoad` (ver `rutas.md`). Un `401` al refrescar una sesión ya cargada (p. ej. al volver a la pestaña) va al login como cualquier otro: `useSuspenseQuery` no lanza el error si ya hay datos, y sin esto una pantalla cuya única consulta es la sesión (`/gestion/cuenta`) no notaría que la sesión se cerró.
   ```ts
   onError: (error, query) => {
@@ -106,7 +106,7 @@ Si una pantalla nueva muestra datos de otro recurso, añádelo a esta tabla.
     onUnauthorized();
   },
   ```
-- **Mutaciones, cualquier otro error** → `toast.error(errorMessage(error))`, salvo con `meta: { handlesErrors: true }` (los formularios, ver `formularios.md`).
+- **Mutaciones, cualquier otro error** → `toast.error(errorMessage(error))`, salvo con `meta: { handlesErrors: true }` (los formularios, ver `formularios.md`). P. ej., si falla el logout (`503`, red), aviso y te quedas (ver `rutas.md`).
 - **Consultas, otros errores:** no hay aviso; llegan al `errorComponent` (o al `notFound()`) de la ruta.
 - El `meta` se tipa una vez con el `Register` de TanStack Query (en `lib/query-client.ts`):
   ```ts
@@ -118,4 +118,4 @@ Si una pantalla nueva muestra datos de otro recurso, añádelo a esta tabla.
   }
   ```
 
-**`errorComponent` compartido** (`src/components/route-error.tsx`): muestra `errorMessage(error)` y un botón «reintentar» que resetea la consulta fallida (`useQueryErrorResetBoundary`) y hace `router.invalidate()`.
+**`errorComponent` compartido** (`src/components/route-error.tsx`, `defaultErrorComponent` del router): muestra `errorMessage(error)` y un botón «reintentar» que resetea la consulta fallida (`useQueryErrorResetBoundary`) y hace `router.invalidate()`.

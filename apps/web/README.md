@@ -30,6 +30,15 @@ El navegador pide todo a Vite, que reenvía `/api/*` a la API quitando el prefij
 
 `API_PROXY_TARGET` dice adónde reenviar: `http://api:3000` en Docker (lo pone `docker-compose.yml`) y, si no está, `http://localhost:3000` (la API publicada en el host).
 
+## Iniciar sesión
+
+`/` lleva a `/gestion/libros`, que exige sesión: sin ella, `/login` (y tras entrar, vuelta a donde ibas). Usuarios de desarrollo:
+
+- El admin que crea `db:seed` con `ADMIN_*` del `.env`.
+- `adulto@jarvis.local` e `invitado@jarvis.local` (contraseña `jarvis-dev`), que crea `db:sample`.
+
+Ambos comandos, en «Comandos» del `CLAUDE.md` raíz.
+
 ## `/estado`
 
 Página de diagnóstico, sin sesión: pide `/health` a la API por el proxy y muestra si responden la API y la base de datos.

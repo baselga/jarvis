@@ -8,9 +8,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { createQueryClient } from './lib/query-client';
-import { createAppRouter } from './router';
+import { createAppRouter, redirectToLogin } from './router';
 
-const queryClient = createQueryClient();
+// `router` aún no existe aquí, pero sí cuando llegue el primer `401`: la función lo lee entonces.
+const queryClient = createQueryClient({ onUnauthorized: () => redirectToLogin(router) });
 // El `queryClient` va en el contexto del router: los loaders piden datos a la caché sin importarla.
 const router = createAppRouter(queryClient);
 

@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import '@/lib/zod';
 
 import { cleanup } from '@testing-library/react';
+import { toast } from 'sonner';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
 import { server } from './server';
@@ -18,6 +19,8 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   // Sin `globals` de Vitest, Testing Library no desmonta solo entre tests.
   cleanup();
+  // Los avisos viven en el módulo de `sonner` y el `Toaster` del test siguiente los volvería a pintar.
+  toast.dismiss();
   server.resetHandlers();
 });
 afterAll(() => server.close());
