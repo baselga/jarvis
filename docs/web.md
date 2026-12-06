@@ -31,7 +31,9 @@ El navegador solo habla con la web: lo que empieza por `/api` lo reenvía el ser
 1. Importa `lib/zod.ts` lo primero: pone Zod en español (`z.config(z.locales.es())`) antes de que se use ningún esquema.
 2. Crea el `queryClient` (`createQueryClient` de `lib/query-client.ts`), con los valores por defecto y la vía única de errores: le pasa `onUnauthorized`, lo que hay que hacer ante un `401` (vaciar la caché e ir al login).
 3. Crea el `router` (`router.tsx`) con el `queryClient` en su **contexto**: así cualquier `loader` o `beforeLoad` puede pedir datos a la caché sin importarla.
-4. Monta los providers (Query y Router) y el `<Toaster>` de los avisos.
+4. Monta los providers (Query y Router). El `<Toaster>` de los avisos no va aquí, sino en la ruta raíz (`routes/__root.tsx`): los tests montan el router entero con `renderRoute()`, no `main.tsx`, y así ven los avisos sin preparar nada.
+
+Los imports entre carpetas de `src/` usan el alias `@/` (`@/lib/api` en vez de `../../lib/api`): lo definen los `paths` de `tsconfig.app.json` y Vite los lee de ahí (`resolve.tsconfigPaths`), así que TypeScript y el empaquetador lo resuelven igual; si solo lo supiera uno, compilaría pero fallaría al ejecutar (o al revés).
 
 ## Viaje de una navegación
 

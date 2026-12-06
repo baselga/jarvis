@@ -18,14 +18,16 @@ Una pantalla nueva suele necesitar `rutas.md` y `datos.md` (y `formularios.md` s
 El código llega desde la tarea 4 de la fase 2; entre paréntesis, la tarea en que aparece cada pieza.
 
 ```
-src/main.tsx          Arranque: importa lib/zod.ts (lo primero), crea queryClient y router, monta providers y <Toaster>. (4; 5 y 6 lo completan)
+src/main.tsx          Arranque: importa lib/zod.ts (lo primero), crea queryClient y router y monta los providers. (4; 5 y 6 lo completan)
 src/router.tsx        createAppRouter(queryClient, history?): createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent',
                       defaultPreloadStaleTime: 0 }) y el `Register` del router. Factoría: los tests crean el suyo. (4)
 src/routeTree.gen.ts  Generado por el plugin de Vite. Versionado; fuera de Prettier y ESLint. No se edita. (4)
 src/routes/           Rutas por ficheros (segmentos en español). Finas: params, validateSearch, beforeLoad,
                       loader y la página, que compone componentes de features/. Árbol en docs/rutas.md. (4 y siguientes)
+                      __root.tsx: layout raíz, 404 y <Toaster> (aquí y no en main.tsx: los tests, que montan el router, ven los avisos). (4; Toaster en 5)
                       estado.tsx: diagnóstico público (`/health` de la API por el proxy). (4)
-src/features/<tema>/  health (4), session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
+                      muestrario.tsx: catálogo de componentes, solo en desarrollo. (5)
+src/features/<tema>/  health (4), showcase (muestrario, 5), session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
                       queries.ts (queryOptions + hooks de mutación), components/, <x>-form.ts (esquema de
                       formulario y conversión a la petición), search.ts (esquema de search params si se comparte).
 src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn) y native-select.tsx. (5)
@@ -37,6 +39,7 @@ src/lib/              api.ts (instancia del cliente, 4), query-client.ts (4; err
                       permissions.ts (7), zod.ts (5), utils.ts (cn, 5).
 src/test/             setup.ts, server.ts (MSW), render.tsx (helpers), fixtures.ts (usuarios por rol). (4; fixtures en 6)
 src/index.css         Tailwind y tema (@theme), según docs/diseno.md. (4; tema en 5)
+components.json       Configuración de shadcn (estilo, rutas de `shadcn add`, alias). (5)
 docs/                 Guías por tema (ver la tabla de arriba).
 ```
 
@@ -56,6 +59,7 @@ docs/                 Guías por tema (ver la tabla de arriba).
 
 ## Reglas que valen siempre
 
+- **Alias `@/` → `src/`** para importar entre carpetas de primer nivel de `src/` (`@/components/ui/button`, `@/lib/api`, `@/features/health/queries`); dentro de una misma feature o carpeta, relativos (`./queries`, `../queries`). Lo definen los `paths` de `tsconfig.app.json`, que Vite lee con `resolve.tsconfigPaths`; el `tsconfig.json` de solución los repite solo para shadcn, que los busca ahí.
 - **Imports directos al archivo**, sin `index.ts` que reexporten. Una feature puede importar el `queries.ts` de otra; lo que comparten varias features va a `components/`.
 - **Enlaces y navegación tipados:** `<Link to="/gestion/libros/$bookId" params={{ bookId }}>` y `navigate({ to, params, search })`, nunca URLs armadas a mano.
 - **Permisos en la interfaz:** `can(role, action)` de `lib/permissions.ts` (tarea 7), espejo de la tabla de `docs/dominio.md`. Lo que el rol no puede hacer se **oculta**, no se deshabilita. Es cosmético: quien decide es la API (`403`). Acciones: `library:write` (libros, catálogo y préstamos), `readings:write-own`, `account:edit`, `users:manage` (la tarea 7 puede ajustarlas y actualiza esta línea).
@@ -81,6 +85,7 @@ docs/                 Guías por tema (ver la tabla de arriba).
 ## Desarrollo
 
 - Servicio `web` en Compose: servidor de Vite en `http://localhost:5173`.
+- **`/muestrario`** (solo en desarrollo; en producción, 404): cada componente con sus variantes, para revisarlo a ojo. Quien añade un componente añade su sección en `features/showcase/components/showcase-page.tsx`.
 - **Proxy:** Vite reenvía `/api/*` a `API_PROXY_TARGET` quitando el prefijo (`http://api:3000` en Docker, `http://localhost:3000` desde el host). El navegador solo ve un origen: sin CORS y con la cookie funcionando como en producción.
 - **Lint:** bloque `apps/web/**` del `eslint.config.js` raíz: `eslint-plugin-react-hooks`, `@tanstack/eslint-plugin-query` (avisa, p. ej., de variables que usa `queryFn` y faltan en la clave) y `@tanstack/eslint-plugin-router` (orden de propiedades de `createFileRoute`). `only-throw-error` deja lanzar `redirect()` y `notFound()` del router.
 - **TypeScript:** `tsconfig.json` de solución con `tsconfig.app.json` (`src/`, tipos del navegador) y `tsconfig.node.json` (`vite.config.ts`, tipos de Node); `typecheck` es `tsc -b`. Una función exportada cuyo tipo inferido arrastre tipos internos de una librería necesita el tipo de retorno escrito (TS2883).

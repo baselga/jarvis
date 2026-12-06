@@ -1,3 +1,5 @@
+// Lo primero: los mensajes de Zod en español antes de que se cargue ningún esquema (ver el archivo).
+import './lib/zod';
 import './index.css';
 
 import { QueryClientProvider } from '@tanstack/react-query';

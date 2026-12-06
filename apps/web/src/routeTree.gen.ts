@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EstadoRouteImport } from './routes/estado'
+import { Route as MuestrarioRouteImport } from './routes/muestrario'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const EstadoRoute = EstadoRouteImport.update({
   path: '/estado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MuestrarioRoute = MuestrarioRouteImport.update({
+  id: '/muestrario',
+  path: '/muestrario',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/estado': typeof EstadoRoute
+  '/muestrario': typeof MuestrarioRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/estado': typeof EstadoRoute
+  '/muestrario': typeof MuestrarioRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/estado': typeof EstadoRoute
+  '/muestrario': typeof MuestrarioRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/estado'
+  fullPaths: '/' | '/estado' | '/muestrario'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/estado'
-  id: '__root__' | '/' | '/estado'
+  to: '/' | '/estado' | '/muestrario'
+  id: '__root__' | '/' | '/estado' | '/muestrario'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EstadoRoute: typeof EstadoRoute
+  MuestrarioRoute: typeof MuestrarioRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstadoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/muestrario': {
+      id: '/muestrario'
+      path: '/muestrario'
+      fullPath: '/muestrario'
+      preLoaderRoute: typeof MuestrarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EstadoRoute: EstadoRoute,
+  MuestrarioRoute: MuestrarioRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -10,6 +10,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  // El alias `@/` sale de los `paths` de `tsconfig.app.json`: una sola definición para tsc y Vite.
+  resolve: { tsconfigPaths: true },
   server: {
     host: true, // 0.0.0.0: el puerto publicado del contenedor llega al servidor
     port: 5173,

@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { HealthStatus } from '../features/health/components/health-status';
-import { healthQuery } from '../features/health/queries';
+import { PageHeader } from '@/components/layout/page-header';
+import { HealthStatus } from '@/features/health/components/health-status';
+import { healthQuery } from '@/features/health/queries';
 
 // Diagnóstico, sin sesión (`/health` es público).
 export const Route = createFileRoute('/estado')({
@@ -14,8 +15,8 @@ export const Route = createFileRoute('/estado')({
 
 function EstadoPage() {
   return (
-    <main className="p-6">
-      <h1 className="mb-4 text-xl font-semibold">Estado</h1>
+    <main className="flex flex-col gap-5 px-4 py-4 md:px-7 md:py-5">
+      <PageHeader title="~/estado" />
       <HealthStatus />
     </main>
   );

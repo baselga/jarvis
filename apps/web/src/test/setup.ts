@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest';
+// Mensajes de Zod en español, como en la app (`main.tsx`).
+import '@/lib/zod';
 
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
