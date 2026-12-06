@@ -40,16 +40,20 @@ Página de diagnóstico, sin sesión: pide `/health` a la API por el proxy y mue
 | `api: ok · db: down` | La API responde, pero no llega a Postgres (`503`).                      |
 | `api: no responde`   | El proxy no llega a la API (`502`, red…); entre paréntesis, el detalle. |
 
+## `/muestrario`
+
+Solo en desarrollo (en producción da 404): <http://localhost:5173/muestrario> enseña cada componente de la interfaz con sus variantes, los colores del tema y la tipografía. Sirve para revisarlos a ojo contra [`docs/diseno.md`](docs/diseno.md); cada componente nuevo añade aquí su sección. Los ejemplos no hacen peticiones.
+
 ## Comandos
 
 Desde la raíz, con `--filter @jarvis/web`, o dentro de `apps/web`:
 
-| Comando     | Qué hace                                          |
-| ----------- | ------------------------------------------------- |
-| `dev`       | Servidor de desarrollo de Vite en el puerto 5173  |
-| `typecheck` | Tipos de `src/` y de `vite.config.ts` (`tsc -b`)  |
-| `lint`      | ESLint                                            |
-| `test`      | Vitest + Testing Library + MSW                    |
+| Comando     | Qué hace                                         |
+| ----------- | ------------------------------------------------ |
+| `dev`       | Servidor de desarrollo de Vite en el puerto 5173 |
+| `typecheck` | Tipos de `src/` y de `vite.config.ts` (`tsc -b`) |
+| `lint`      | ESLint                                           |
+| `test`      | Vitest + Testing Library + MSW                   |
 
 ## Devtools
 

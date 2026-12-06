@@ -10,6 +10,7 @@ Rutas por ficheros en `src/routes/` (TanStack Router). Segmentos en español; `r
 __root.tsx                        createRootRouteWithContext<{ queryClient: QueryClient }>(); notFoundComponent global
 index.tsx                         → redirect a /gestion/libros (hasta la fase 3); hasta la tarea 6, a /estado
 estado.tsx                        diagnóstico, público: el /health de la API por el proxy
+muestrario.tsx                    catálogo de componentes; beforeLoad: notFound() fuera de desarrollo
 login.tsx                         search { redirect? }; con sesión → redirect al destino
 gestion/route.tsx                 beforeLoad: sesión (ver abajo); AppShell + <Outlet>
 gestion/index.tsx                 → redirect a /gestion/libros

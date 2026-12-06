@@ -2,23 +2,23 @@ import { ApiError } from '@jarvis/api-client';
 import type { HealthResponse } from '@jarvis/schemas';
 import { useQuery } from '@tanstack/react-query';
 
+import { Panel } from '@/components/layout/panel';
+import { Button } from '@/components/ui/button';
+
 import { healthQuery } from '../queries';
 
 export function HealthStatus() {
   const { data, error, isFetching, refetch } = useQuery(healthQuery);
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <p role="status">{describe(data, error)}</p>
-      <button
-        type="button"
-        onClick={() => void refetch()}
-        disabled={isFetching}
-        className="rounded border px-3 py-1 disabled:opacity-50"
-      >
-        {isFetching ? 'comprobando…' : 'comprobar de nuevo'}
-      </button>
-    </div>
+    <Panel title="api" className="max-w-xl">
+      <div className="flex flex-col items-start gap-3 p-4">
+        <p role="status">{describe(data, error)}</p>
+        <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
+          {isFetching ? 'comprobando…' : 'comprobar de nuevo'}
+        </Button>
+      </div>
+    </Panel>
   );
 }
 

@@ -1,1 +1,187 @@
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/vt323/400.css';
 @import 'tailwindcss';
+
+/*
+ * Tema (docs/diseno.md, «Tokens»). Los colores viven una sola vez aquí, en `:root`;
+ * `@theme inline` hace que Tailwind genere las clases (`bg-primary`) que apuntan a ellos.
+ * Los nombres son los de shadcn: sus componentes toman el tema sin retocar sus clases.
+ */
+:root {
+  --background: #13101d;
+  --surface: #1b1630;
+  --surface-muted: #17132a;
+  --foreground: #ddd3fb;
+  --strong: #efe9ff;
+  --muted-foreground: #a195d6;
+  --border: #3a2f66;
+  --primary: #b9a6f5;
+  --primary-foreground: #1a1330;
+  --nav-divider: #8f7bdc;
+  --destructive: #ff9db0;
+  --warning: #f2c48d;
+
+  /* Alias de shadcn sin color propio. */
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-muted);
+  --accent: var(--primary);
+  --accent-foreground: var(--primary-foreground);
+  --input: var(--border);
+  --ring: var(--primary);
+
+  /* Estética de consola: ninguna esquina redondeada, tampoco en lo que trae shadcn. */
+  --radius: 0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-strong: var(--strong);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-nav-divider: var(--nav-divider);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'VT323', monospace;
+
+  --radius-xs: var(--radius);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+
+  /* La única animación de la web: el balanceo de Lavi, a saltos como un sprite. */
+  --animate-lavi: lavi 1.6s steps(2) infinite;
+
+  @keyframes lavi {
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+}
+
+@layer base {
+  /* Los controles nativos (fecha, select, barras de desplazamiento) salen oscuros sin estilarlos. */
+  :root {
+    color-scheme: dark;
+  }
+
+  *,
+  ::after,
+  ::before {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* El foco se pone una sola vez aquí; a los componentes de shadcn se les quitan sus anillos. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /*
+   * NativeSelect (docs/diseno.md, «Nativo con estilo»). Mejora progresiva: primero un
+   * `select` nativo con el aspecto de `Input` y la flecha dibujada; donde se soporta
+   * `appearance: base-select`, también la lista sale con el tema.
+   */
+  .native-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 36px 0 10px;
+    border: 1px solid var(--color-input);
+    background-color: var(--color-background);
+    color: var(--color-strong);
+    font: inherit;
+    cursor: pointer;
+    appearance: none;
+    /* La flecha: dos triángulos que forman una «v». */
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--color-muted-foreground) 50%),
+      linear-gradient(135deg, var(--color-muted-foreground) 50%, transparent 50%);
+    background-position:
+      calc(100% - 19px) 50%,
+      calc(100% - 14px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  .native-select[aria-invalid='true'] {
+    border-color: var(--color-destructive);
+  }
+
+  .native-select:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* En un bloque aparte: el navegador que no lo entiende se queda con lo de arriba. */
+  @supports (appearance: base-select) {
+    .native-select,
+    .native-select::picker(select) {
+      appearance: base-select;
+    }
+
+    /* Con `base-select` el valor ya no se centra solo en los 44 px. */
+    .native-select {
+      display: flex;
+      align-items: center;
+    }
+
+    /* La flecha ya la dibujan los degradados. */
+    .native-select::picker-icon {
+      display: none;
+    }
+
+    .native-select::picker(select) {
+      border: 1px solid var(--color-primary);
+      background-color: var(--color-surface);
+      color: var(--color-foreground);
+    }
+
+    .native-select option {
+      min-height: 44px;
+      padding: 0 12px;
+    }
+
+    .native-select option:checked {
+      background-color: var(--color-accent);
+      color: var(--color-accent-foreground);
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { render, type RenderResult } from '@testing-library/react';
 
-import { createAppRouter } from '../router';
+import { createAppRouter } from '@/router';
 
 type AppRouter = ReturnType<typeof createAppRouter>;
 

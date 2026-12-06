@@ -9,7 +9,9 @@
     "jsx": "react-jsx",
     "types": ["vite/client"],
     "noEmit": true,
-    "sourceMap": false
+    "sourceMap": false,
+    // `@/x` → `src/x`. Vite lo lee de aquí (`resolve.tsconfigPaths`) y shadcn genera los imports con él.
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"]
 }
