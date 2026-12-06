@@ -1,3 +1,4 @@
+import { ApiError } from '@jarvis/api-client';
 import { Link } from '@tanstack/react-router';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
@@ -5,6 +6,8 @@ import { toast } from 'sonner';
 import { LaviSprite } from '@/components/lavi-sprite';
 import { PageHeader } from '@/components/layout/page-header';
 import { Panel } from '@/components/layout/panel';
+import { StatusBar } from '@/components/layout/status-bar';
+import { RouteError } from '@/components/route-error';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,6 +62,8 @@ export function ShowcasePage() {
       <ToastsSection />
       <PanelsSection />
       <PageHeaderSection />
+      <StatusBarSection />
+      <RouteErrorSection />
       <LaviSection />
     </main>
   );
@@ -412,6 +417,24 @@ function PageHeaderSection() {
           </>
         }
       />
+    </ShowcaseSection>
+  );
+}
+
+// `AuthLayout` no tiene sección: ocupa la pantalla entera y se revisa en `/login`.
+function StatusBarSection() {
+  return (
+    <ShowcaseSection title="barra de estado">
+      <StatusBar mode="login" />
+    </ShowcaseSection>
+  );
+}
+
+// Con un `503` de ejemplo. «reintentar» aquí solo vuelve a cargar el muestrario.
+function RouteErrorSection() {
+  return (
+    <ShowcaseSection title="error de ruta">
+      <RouteError error={new ApiError(503, 'Service Unavailable')} reset={() => {}} />
     </ShowcaseSection>
   );
 }

@@ -18,9 +18,12 @@ Una pantalla nueva suele necesitar `rutas.md` y `datos.md` (y `formularios.md` s
 El código llega desde la tarea 4 de la fase 2; entre paréntesis, la tarea en que aparece cada pieza.
 
 ```
-src/main.tsx          Arranque: importa lib/zod.ts (lo primero), crea queryClient y router y monta los providers. (4; 5 y 6 lo completan)
+src/main.tsx          Arranque: importa lib/zod.ts (lo primero), crea queryClient (con onUnauthorized: () => redirectToLogin(router))
+                      y router y monta los providers. (4; 5 y 6 lo completan)
 src/router.tsx        createAppRouter(queryClient, history?): createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent',
-                      defaultPreloadStaleTime: 0 }) y el `Register` del router. Factoría: los tests crean el suyo. (4)
+                      defaultPreloadStaleTime: 0, defaultErrorComponent: RouteError }) y el `Register` del router. Factoría: los tests
+                      crean el suyo. redirectToLogin(router): el `401` global (vaciar caché e ir al login), compartido por
+                      main.tsx y renderRoute(). (4; errores en 6)
 src/routeTree.gen.ts  Generado por el plugin de Vite. Versionado; fuera de Prettier y ESLint. No se edita. (4)
 src/routes/           Rutas por ficheros (segmentos en español). Finas: params, validateSearch, beforeLoad,
                       loader y la página, que compone componentes de features/. Árbol en docs/rutas.md. (4 y siguientes)
@@ -28,14 +31,18 @@ src/routes/           Rutas por ficheros (segmentos en español). Finas: params,
                       estado.tsx: diagnóstico público (`/health` de la API por el proxy). (4)
                       muestrario.tsx: catálogo de componentes, solo en desarrollo. (5)
 src/features/<tema>/  health (4), showcase (muestrario, 5), session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
+                      session: queries.ts (sessionQuery, useSession, useLogin, useLogout), login-destination.ts (destino tras el login,
+                      mismo origen y nunca /login), login-form.ts, components/ (LoginPage, LoginForm). (6)
                       queries.ts (queryOptions + hooks de mutación), components/, <x>-form.ts (esquema de
                       formulario y conversión a la petición), search.ts (esquema de search params si se comparte).
 src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn) y native-select.tsx. (5)
-src/components/layout/ Maquetación propia: AuthLayout (6), AppShell, TopNav, StatusBar, Sidebar (7), Panel, PageHeader (5).
+src/components/layout/ Maquetación propia: AuthLayout (6), StatusBar (6 solo el modo; 7 la completa), AppShell, TopNav, Sidebar (7),
+                      Panel, PageHeader (5).
 src/components/       Otros compartidos propios: lavi-sprite (5), route-error (6), search-box, pagination,
                       empty-state, confirm-dialog (8), filter-chip (9), tag, back-link, rating,
                       description-list (10), combobox (11). Inventario en docs/diseno.md.
-src/lib/              api.ts (instancia del cliente, 4), query-client.ts (4; errores en 6), errors.ts (6),
+src/lib/              api.ts (instancia del cliente, 4), query-client.ts (createQueryClient({ onUnauthorized, retry? }), 4; errores
+                      y `Register` del meta en 6), errors.ts (isApiError, errorMessage; 6),
                       permissions.ts (7), zod.ts (5), utils.ts (cn, 5).
 src/test/             setup.ts, server.ts (MSW), render.tsx (helpers), fixtures.ts (usuarios por rol). (4; fixtures en 6)
 src/index.css         Tailwind y tema (@theme), según docs/diseno.md. (4; tema en 5)
@@ -77,7 +84,8 @@ docs/                 Guías por tema (ver la tabla de arriba).
 
 - Vitest + Testing Library + MSW, archivo junto al código (`foo.tsx` → `foo.test.tsx`).
 - MSW intercepta `fetch` en la red: el test usa el api-client, Query y el router reales; solo cambia la respuesta. `onUnhandledFrame: 'error'` (una petición sin handler rompe el test; en msw 3 ya no se llama `onUnhandledRequest`) y handlers por defecto en `src/test/server.ts`; cada test sobrescribe los suyos con `server.use(…)`.
-- `QueryClient` nuevo por test con `retry: false`: `renderRoute(path)` de `src/test/render.tsx` monta la app entera en esa URL (historial en memoria) y devuelve lo de `render` y el `router`. Usuarios por rol en `src/test/fixtures.ts`.
+- `QueryClient` nuevo por test, de `createQueryClient` con `retry: false` y el mismo `redirectToLogin` que la app: `renderRoute(path)` de `src/test/render.tsx` monta la app entera en esa URL (historial en memoria) y devuelve lo de `render` y el `router` (el `queryClient`, en `router.options.context.queryClient`). Usuarios por rol en `src/test/fixtures.ts`; `GET /api/auth/me` responde por defecto con el adulto.
+- **Los tests de rutas van en la feature** (`features/session/session-routes.test.tsx`), no en `src/routes/`: el plugin del router trataría el archivo de test como una ruta.
 - Buscar por rol y texto accesible (`getByRole`, `getByLabelText`), sin snapshots.
 - Qué se prueba: lo que fija el plan de la fase (sesión y `401` en la tarea 6, permisos en la 7) y lógica pura que lo merezca (p. ej. las conversiones de `<x>-form.ts`).
 - Ejecutar: `pnpm --filter @jarvis/web test`.

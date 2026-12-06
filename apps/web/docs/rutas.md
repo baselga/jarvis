@@ -84,9 +84,12 @@ export const Route = createFileRoute('/gestion/libros/')({
 ## Login y logout
 
 - **`login.tsx`:** si ya hay sesión (en `beforeLoad`), redirige al destino.
-- **Al entrar con éxito:** `queryClient.setQueryData(sessionQuery.queryKey, { user })` con el `user` de la respuesta y navegar a `redirect` o, si no hay, a `/gestion/libros`.
+- **Al entrar con éxito:** `queryClient.setQueryData(sessionQuery.queryKey, { user })` con el `user` de la respuesta y navegar a `loginDestination(redirect)` (`features/session/login-destination.ts`): el `redirect` si es válido o, si no, `/gestion/libros`.
+- **Credenciales malas (`401`):** el formulario pinta «Email o contraseña incorrectos», un mensaje fijo de la web y no el `message` de la API (el `401` del login siempre significa lo mismo), y Lavi cambia el bocadillo.
 - **`redirect` solo se acepta si es del mismo origen:** `new URL(redirect, location.origin).origin === location.origin`; si no, se ignora. Evita una _redirección abierta_: un enlace a nuestra web que acaba en otro sitio. Comprobar a mano que «empieza por `/` y no por `//`» no basta: los navegadores leen `\` como `/`, y `/\otro-sitio.com` es `//otro-sitio.com`.
-- **Logout:** `POST /auth/logout`, `queryClient.clear()` y navegar a `/login`. El `401` global hace lo mismo sin el `POST` (ver `datos.md`).
+- **El destino nunca es `/login`:** con sesión, `/login?redirect=/login` redirigiría a sí mismo sin fin; `loginDestination` lo cambia por `/gestion/libros`.
+- **Logout** (`useLogout`): `POST /auth/logout`, `queryClient.clear()` y navegar a `/login`, en ese orden (con la sesión aún en caché, `/login` devolvería a `/gestion`). El `401` global hace lo mismo sin el `POST` (`redirectToLogin` de `router.tsx`, ver `datos.md`).
+- **Si el logout falla** (`503`, red): aviso global y te quedas. Vaciar la caché igualmente no serviría: la cookie seguiría viva y el login te devolvería dentro.
 
 ## 404 y errores de ruta
 
@@ -99,4 +102,4 @@ export const Route = createFileRoute('/gestion/libros/')({
     }),
   ```
 - **URL que no existe:** cae en el `notFoundComponent` de `__root.tsx`.
-- **El resto de errores** van al `errorComponent` de la ruta (`components/route-error.tsx`, ver `datos.md`).
+- **El resto de errores** van al `errorComponent` de la ruta: por defecto `RouteError` (`components/route-error.tsx`, `defaultErrorComponent` en `router.tsx`; ver `datos.md`).

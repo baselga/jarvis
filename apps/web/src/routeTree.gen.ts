@@ -11,7 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EstadoRouteImport } from './routes/estado'
+import { Route as GestionRouteRouteImport } from './routes/gestion/route'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MuestrarioRouteImport } from './routes/muestrario'
+import { Route as GestionIndexRouteImport } from './routes/gestion/index'
+import { Route as GestionLibrosIndexRouteImport } from './routes/gestion/libros/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,39 +27,88 @@ const EstadoRoute = EstadoRouteImport.update({
   path: '/estado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GestionRouteRoute = GestionRouteRouteImport.update({
+  id: '/gestion',
+  path: '/gestion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MuestrarioRoute = MuestrarioRouteImport.update({
   id: '/muestrario',
   path: '/muestrario',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GestionIndexRoute = GestionIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GestionRouteRoute,
+} as any)
+const GestionLibrosIndexRoute = GestionLibrosIndexRouteImport.update({
+  id: '/libros/',
+  path: '/libros/',
+  getParentRoute: () => GestionRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/gestion': typeof GestionRouteRouteWithChildren
   '/estado': typeof EstadoRoute
+  '/login': typeof LoginRoute
   '/muestrario': typeof MuestrarioRoute
+  '/gestion/': typeof GestionIndexRoute
+  '/gestion/libros/': typeof GestionLibrosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/estado': typeof EstadoRoute
+  '/login': typeof LoginRoute
   '/muestrario': typeof MuestrarioRoute
+  '/gestion': typeof GestionIndexRoute
+  '/gestion/libros': typeof GestionLibrosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/gestion': typeof GestionRouteRouteWithChildren
   '/estado': typeof EstadoRoute
+  '/login': typeof LoginRoute
   '/muestrario': typeof MuestrarioRoute
+  '/gestion/': typeof GestionIndexRoute
+  '/gestion/libros/': typeof GestionLibrosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/estado' | '/muestrario'
+  fullPaths:
+    | '/'
+    | '/gestion'
+    | '/estado'
+    | '/login'
+    | '/muestrario'
+    | '/gestion/'
+    | '/gestion/libros/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/estado' | '/muestrario'
-  id: '__root__' | '/' | '/estado' | '/muestrario'
+  to:
+    '/' | '/estado' | '/login' | '/muestrario' | '/gestion' | '/gestion/libros'
+  id:
+    | '__root__'
+    | '/'
+    | '/gestion'
+    | '/estado'
+    | '/login'
+    | '/muestrario'
+    | '/gestion/'
+    | '/gestion/libros/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GestionRouteRoute: typeof GestionRouteRouteWithChildren
   EstadoRoute: typeof EstadoRoute
+  LoginRoute: typeof LoginRoute
   MuestrarioRoute: typeof MuestrarioRoute
 }
 
@@ -75,6 +128,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstadoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gestion': {
+      id: '/gestion'
+      path: '/gestion'
+      fullPath: '/gestion'
+      preLoaderRoute: typeof GestionRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/muestrario': {
       id: '/muestrario'
       path: '/muestrario'
@@ -82,12 +149,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MuestrarioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gestion/': {
+      id: '/gestion/'
+      path: '/'
+      fullPath: '/gestion/'
+      preLoaderRoute: typeof GestionIndexRouteImport
+      parentRoute: typeof GestionRouteRoute
+    }
+    '/gestion/libros/': {
+      id: '/gestion/libros/'
+      path: '/libros'
+      fullPath: '/gestion/libros/'
+      preLoaderRoute: typeof GestionLibrosIndexRouteImport
+      parentRoute: typeof GestionRouteRoute
+    }
   }
 }
 
+interface GestionRouteRouteChildren {
+  GestionIndexRoute: typeof GestionIndexRoute
+  GestionLibrosIndexRoute: typeof GestionLibrosIndexRoute
+}
+
+const GestionRouteRouteChildren: GestionRouteRouteChildren = {
+  GestionIndexRoute: GestionIndexRoute,
+  GestionLibrosIndexRoute: GestionLibrosIndexRoute,
+}
+
+const GestionRouteRouteWithChildren = GestionRouteRoute._addFileChildren(
+  GestionRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GestionRouteRoute: GestionRouteRouteWithChildren,
   EstadoRoute: EstadoRoute,
+  LoginRoute: LoginRoute,
   MuestrarioRoute: MuestrarioRoute,
 }
 export const routeTree = rootRouteImport

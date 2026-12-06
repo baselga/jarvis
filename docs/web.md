@@ -29,7 +29,7 @@ El navegador solo habla con la web: lo que empieza por `/api` lo reenvía el ser
 `main.tsx`, en este orden:
 
 1. Importa `lib/zod.ts` lo primero: pone Zod en español (`z.config(z.locales.es())`) antes de que se use ningún esquema.
-2. Crea el `queryClient` (`createQueryClient` de `lib/query-client.ts`), con los valores por defecto y la vía única de errores: le pasa `onUnauthorized`, lo que hay que hacer ante un `401` (vaciar la caché e ir al login).
+2. Crea el `queryClient` (`createQueryClient` de `lib/query-client.ts`), con los valores por defecto y la vía única de errores: le pasa `onUnauthorized`, lo que hay que hacer ante un `401` (vaciar la caché e ir al login). Es `() => redirectToLogin(router)` (de `router.tsx`): el `router` se crea en el paso siguiente, pero la función solo lo lee cuando llega un `401`, y para entonces ya existe. Así se rompe la dependencia circular (el `queryClient` necesita el router y el router necesita el `queryClient`).
 3. Crea el `router` (`router.tsx`) con el `queryClient` en su **contexto**: así cualquier `loader` o `beforeLoad` puede pedir datos a la caché sin importarla.
 4. Monta los providers (Query y Router). El `<Toaster>` de los avisos no va aquí, sino en la ruta raíz (`routes/__root.tsx`): los tests montan el router entero con `renderRoute()`, no `main.tsx`, y así ven los avisos sin preparar nada.
 
