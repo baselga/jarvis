@@ -46,7 +46,7 @@ Cinco bloques: **2a** arquitectura y diseño (documentación), **2b** base (clie
 
 ### 2c — Biblioteca
 
-8. [ ] **Catálogo (autores, géneros y sagas):** una pantalla genérica configurada para las tres: listado con búsqueda y paginación en la URL, crear, renombrar en la fila y borrar (confirmación; `409` si tiene libros). Pulsar un nombre abre libros filtrados por él.
+8. [x] **Catálogo (autores, géneros y sagas):** una pantalla genérica configurada para las tres: listado con búsqueda y paginación en la URL, crear, renombrar en la fila y borrar (confirmación; `409` si tiene libros). Pulsar un nombre abre libros filtrados por él.
 9. [ ] **Listado de libros:** tabla con título, autores, saga y estado de préstamo; búsqueda `q`, filtros (autor, género, saga, prestado) y paginación como search params; filtros en el lateral (desplegables en móvil); vacío y error.
 10. [ ] **Ficha de libro:** datos y relaciones, préstamo activo e historial, mi lectura y lecturas de la casa, borrar el libro (confirmación: borra préstamos y lecturas). En móvil, tablas como lista.
 11. [ ] **Combobox con crear en línea:** componente reutilizable (uno o varios, búsqueda con espera entre teclas, opción _Crear «X»_ que hace el `POST` y lo selecciona), probado primero en un sitio sencillo.
@@ -90,7 +90,9 @@ Cinco bloques: **2a** arquitectura y diseño (documentación), **2b** base (clie
 - Decidido en la tarea 3 (ver «Cliente de la API» en `apps/web/docs/datos.md`): los listados reciben el tipo de salida (`BookListQuery`, `limit`/`offset` obligatorios) y los endpoints anidados van en el recurso hijo (`api.loans.create(bookId, body)` para `POST /books/:id/loans`).
 - En qué tarea llega cada componente y en qué archivo lo fija el inventario de `apps/web/docs/diseno.md` (p. ej. `Table`, `SearchBox`, `Pagination`, `EmptyState` y `ConfirmDialog` en la 8; `RouteError` en la 6).
 - `.prettierignore` excluye `*.md`: las tablas de las guías se formatean con `prettier --write --ignore-path /dev/null <archivo>`.
-- Tareas 8, 9, 14, 15 y 16: sustituir su página provisional (`gestion/catalogo/index.tsx`, que la 8 cambia por el redirect a autores; `libros/index.tsx`; `lecturas.tsx`; `cuenta.tsx`; `usuarios.tsx`). El modo de la `StatusBar` ya está en el `staticData.mode` de la ruta de cada sección; el `<main>` lo pone el layout de `/gestion`, las páginas pintan un `div` con su relleno.
-- Tareas 8 y 9: `Sidebar`/`SidebarNav`/`SidebarLink` ya existen (`components/layout/sidebar.tsx`). Tarea 16: los nombres de los roles en la interfaz salen de `roleLabels` (`lib/permissions.ts`).
-- Tarea 8: Radix ya pone el foco inicial en `AlertDialogCancel`, así que `ConfirmDialog` no necesita `onOpenAutoFocus`; corregir el comentario de `components/ui/alert-dialog.tsx`, que dice lo contrario. `shadcn add` (`Table`, 8; `ToggleGroup`, 9; `Popover` + `Command`, 11): seguir «Añadir un componente de shadcn» de `diseno.md` (el estilo de `components.json` mete dependencias y clases que hay que quitar).
+- Tareas 9, 14, 15 y 16: sustituir su página provisional (`libros/index.tsx`; `lecturas.tsx`; `cuenta.tsx`; `usuarios.tsx`). El modo de la `StatusBar` ya está en el `staticData.mode` de la ruta de cada sección; el `<main>` lo pone el layout de `/gestion`, las páginas pintan un `div` con su relleno.
+- Tarea 9: `Sidebar`/`SidebarNav`/`SidebarLink` ya existen (`components/layout/sidebar.tsx`). Tarea 16: los nombres de los roles en la interfaz salen de `roleLabels` (`lib/permissions.ts`).
+- `shadcn add` (`ToggleGroup`, 9; `Popover` + `Command`, 11): seguir «Añadir un componente de shadcn» de `diseno.md` (el estilo de `components.json` mete dependencias y clases que hay que quitar).
+- Tarea 9: `bookSearchSchema` y `bookSearchDefaults` ya existen (`features/books/search.ts`, con `validateSearch` en `libros/index.tsx`); `toBookListQuery` usa `toPageQuery` de `lib/pagination.ts`. `Table`, `SearchBox`, `Pagination`, `EmptyState` y `ConfirmDialog` están hechos; listado de referencia: `features/catalog/components/catalog-page.tsx`.
+- Tarea 11: la combobox reutiliza `catalogQueries.list(kind, query)` (`features/catalog/queries.ts`), que ya devuelve `{ items, total }` para los tres tipos.
 - Tarea 10: el contexto de `PageHeader` va a 12 px `muted-foreground`; en la ficha del canvas está a 14 px con el autor en `foreground`. Lo decide esa tarea.

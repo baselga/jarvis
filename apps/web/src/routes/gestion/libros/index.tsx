@@ -1,9 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 
 import { PageHeader } from '@/components/layout/page-header';
+import { bookSearchDefaults, bookSearchSchema } from '@/features/books/search';
 
-// Provisional: la página llega en la tarea 9.
+// Provisional: la página llega en la tarea 9. Los search params ya son los buenos (los enlaces
+// del catálogo filtran por autor, género o saga).
 export const Route = createFileRoute('/gestion/libros/')({
+  validateSearch: bookSearchSchema,
+  search: { middlewares: [stripSearchParams(bookSearchDefaults)] },
   component: BooksPage,
 });
 

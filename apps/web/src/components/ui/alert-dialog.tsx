@@ -6,7 +6,7 @@ import { dialogContentClassName } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
 // Como `Dialog`, pero con borde `destructive` y sin ×: solo se sale con un botón o con Esc.
-// Es la base de `ConfirmDialog` (tarea 8), que es quien pone el foco en «cancelar».
+// Es la base de `ConfirmDialog` (tarea 8). El foco en «cancelar» al abrir lo pone Radix, en `AlertDialogCancel`.
 
 function AlertDialog(props: ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;

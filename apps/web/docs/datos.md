@@ -28,6 +28,8 @@ export const bookQueries = {
 - **La clave lleva la query de la API** (tras convertir `page` a `limit`/`offset`), no los search params: dos pantallas con los mismos filtros comparten caché.
 - **Las mismas opciones** sirven al loader (`ensureQueryData`), a `useSuspenseQuery` y a `useQuery`.
 - **La sesión:** `sessionQuery = queryOptions({ queryKey: ['session'], queryFn: api.auth.me, meta: { handles401: true } })` en `features/session/queries.ts`, y `useSession()` la lee.
+- **El catálogo, genérico por tipo** (excepción a `<recurso>Queries` y `use<Verbo><Recurso>`): autores, géneros y sagas solo tienen `id` y `name`, así que `features/catalog/queries.ts` tiene `catalogQueries.list(kind, query)` y `useCreateCatalogItem(kind)`, `useRenameCatalogItem(kind)` y `useDeleteCatalogItem(kind)`, con `kind` = `'authors' | 'genres' | 'sagas'`. La clave sigue empezando por el recurso (`['authors', 'list', query]`): la tabla de invalidación vale tal cual. Su `queryFn` **normaliza la respuesta** a `{ items, total }` para que la pantalla (y la combobox de la tarea 11) no distinga el recurso; el coste es que esa caché ya no es la respuesta tal cual.
+- **Recuentos sin endpoint propio:** la página más pequeña (`{ limit: 1, offset: 0 }`) y se lee `total` (contadores del lateral del catálogo). Como su clave empieza por el recurso, crear o borrar la invalida sin código extra.
 
 ## Valores por defecto
 

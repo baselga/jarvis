@@ -3,25 +3,17 @@ import { Link } from '@tanstack/react-router';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { EmptyState } from '@/components/empty-state';
 import { LaviSprite } from '@/components/lavi-sprite';
 import { PageHeader } from '@/components/layout/page-header';
 import { Panel } from '@/components/layout/panel';
 import { Sidebar, SidebarLink, SidebarNav } from '@/components/layout/sidebar';
 import { StatusBar } from '@/components/layout/status-bar';
 import { TopNav } from '@/components/layout/top-nav';
+import { Pagination } from '@/components/pagination';
 import { RouteError } from '@/components/route-error';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogBody,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { SearchBox } from '@/components/search-box';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -45,6 +37,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 
 // Muestrario (`/muestrario`, solo en desarrollo): cada componente con sus variantes, para
@@ -62,6 +62,10 @@ export function ShowcasePage() {
       <ConfirmSection />
       <MenuSection />
       <ToastsSection />
+      <TableSection />
+      <SearchBoxSection />
+      <PaginationSection />
+      <EmptyStateSection />
       <PanelsSection />
       <PageHeaderSection />
       <TopNavSection />
@@ -300,31 +304,25 @@ function DialogSection() {
   );
 }
 
-// «Confirmaciones» de docs/diseno.md, la base de `ConfirmDialog` (tarea 8).
+// «Confirmaciones» de docs/diseno.md. «borrar» espera 1 s para que se vea el estado pendiente.
 function ConfirmSection() {
+  const [open, setOpen] = useState(false);
+
   return (
     <ShowcaseSection title="confirmación">
       <div>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="destructive">borrar…</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>¿borrar «Fundación»?</AlertDialogTitle>
-            </AlertDialogHeader>
-            <AlertDialogBody>
-              <AlertDialogDescription>
-                Se borrarán también sus <strong className="text-strong">2 préstamos</strong> y sus{' '}
-                <strong className="text-strong">3 lecturas</strong>. No se puede deshacer.
-              </AlertDialogDescription>
-            </AlertDialogBody>
-            <AlertDialogFooter>
-              <AlertDialogAction>borrar</AlertDialogAction>
-              <AlertDialogCancel>cancelar ⎋</AlertDialogCancel>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <Button variant="destructive" onClick={() => setOpen(true)}>
+          borrar…
+        </Button>
+        <ConfirmDialog
+          open={open}
+          onOpenChange={setOpen}
+          title="¿borrar «Fundación»?"
+          onConfirm={() => new Promise((resolve) => setTimeout(resolve, 1000))}
+        >
+          Se borrarán también sus <strong className="text-strong">2 préstamos</strong> y sus{' '}
+          <strong className="text-strong">3 lecturas</strong>. No se puede deshacer.
+        </ConfirmDialog>
       </div>
     </ShowcaseSection>
   );
@@ -370,6 +368,91 @@ function ToastsSection() {
           aviso de error
         </Button>
       </div>
+    </ShowcaseSection>
+  );
+}
+
+const sampleAuthors = ['Isaac Asimov', 'Ursula K. Le Guin', 'Terry Pratchett'];
+
+// Los enlaces de fila apuntan aquí: en el catálogo abren `~/libros` filtrado.
+function TableSection() {
+  return (
+    <ShowcaseSection title="tabla">
+      <Table className="min-w-90">
+        <TableHeader>
+          <TableRow>
+            <TableHead>nombre</TableHead>
+            <TableHead className="w-0">acciones</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sampleAuthors.map((name) => (
+            <TableRow key={name}>
+              <TableCell>
+                <Link to="/muestrario" className="text-strong">
+                  {name}
+                </Link>
+              </TableCell>
+              <TableCell className="whitespace-nowrap">
+                <div className="flex gap-4">
+                  <Button variant="link">renombrar</Button>
+                  <Button variant="link">borrar</Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </ShowcaseSection>
+  );
+}
+
+// Sin URL: el `q` vive en un `useState` para ver la espera de 300 ms y «quitar búsqueda».
+function SearchBoxSection() {
+  const [q, setQ] = useState<string>();
+
+  return (
+    <ShowcaseSection title="buscador">
+      <SearchBox value={q} onSearch={setQ} placeholder="nombre…" className="max-w-sm" />
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-xs text-muted-foreground">q = {q === undefined ? '—' : `«${q}»`}</p>
+        <Button variant="link" onClick={() => setQ(undefined)}>
+          quitar búsqueda
+        </Button>
+      </div>
+    </ShowcaseSection>
+  );
+}
+
+// Los enlaces añaden `?page=` a la URL del muestrario, sin más efecto.
+function PaginationSection() {
+  return (
+    <ShowcaseSection title="paginación">
+      <p className="text-xs text-muted-foreground">1 página</p>
+      <Pagination page={1} total={38} />
+      <p className="text-xs text-muted-foreground">3 páginas, en la 2</p>
+      <Pagination page={2} total={138} />
+      <p className="text-xs text-muted-foreground">10 páginas, en la 5</p>
+      <Pagination page={5} total={480} />
+    </ShowcaseSection>
+  );
+}
+
+function EmptyStateSection() {
+  return (
+    <ShowcaseSection title="estado vacío">
+      <EmptyState action={<Button variant="create">+ nuevo libro</Button>}>
+        Aún no hay libros.
+      </EmptyState>
+      <EmptyState
+        action={
+          <Button variant="link" asChild>
+            <Link to="/muestrario">quitar filtros</Link>
+          </Button>
+        }
+      >
+        Ningún libro cumple estos filtros.
+      </EmptyState>
     </ShowcaseSection>
   );
 }

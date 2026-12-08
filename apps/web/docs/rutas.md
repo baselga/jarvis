@@ -15,14 +15,16 @@ login.tsx                         search { redirect? }; con sesión → redirect
 gestion/route.tsx                 beforeLoad: sesión (ver abajo); AppShell + <main> con <Outlet>
 gestion/index.tsx                 → redirect a /gestion/libros
 gestion/libros/route.tsx          staticData { mode: 'libros' }; sin component (pinta <Outlet>)
-gestion/libros/index.tsx          listado (search: q, authorId, genreId, sagaId, loaned, page)
+gestion/libros/index.tsx          listado (search: q, authorId, genreId, sagaId, loaned, page; bookSearchSchema
+                                  de features/books/search.ts, desde la tarea 8 para enlazar desde el catálogo)
 gestion/libros/nuevo.tsx          alta
 gestion/libros/$bookId/index.tsx  ficha
 gestion/libros/$bookId/editar.tsx edición
-gestion/catalogo/route.tsx        staticData { mode: 'catálogo' }; sin component
+gestion/catalogo/route.tsx        staticData { mode: 'catálogo' }; layout: Sidebar con los 3 tipos y su
+                                  contador (loader: 3 consultas `limit: 1`, solo por `total`) + <Outlet>
 gestion/catalogo/index.tsx        → redirect a autores
-gestion/catalogo/autores.tsx      una ruta fina por tipo que pasa su configuración a la
-gestion/catalogo/generos.tsx      pantalla genérica de features/catalog (search tipado por
+gestion/catalogo/autores.tsx      una ruta fina por tipo (search { q, page }) que pinta la pantalla
+gestion/catalogo/generos.tsx      genérica de features/catalog con su `kind` (search tipado por
 gestion/catalogo/sagas.tsx        ruta, sin parámetro dinámico que validar)
 gestion/lecturas.tsx              search { scope: 'mine' | 'house', page }
 gestion/usuarios.tsx              solo admin
@@ -32,6 +34,7 @@ gestion/cuenta.tsx                no para invitado
 - **Rutas finas:** el archivo de ruta declara params, `validateSearch`, `beforeLoad`, `loader` y una página que compone componentes de `features/<tema>/`. La lógica y los componentes grandes van a la feature.
 - **El `<main>` lo pone el layout de `/gestion`:** las páginas pintan un `div` con su relleno (las que llevan `Sidebar` lo necesitan pegado al borde).
 - **`routeTree.gen.ts`** lo genera el plugin de Vite al guardar: no se edita a mano.
+- **Crea cada archivo de ruta ya con su contenido:** si se crea vacío con Vite en marcha, el plugin escribe encima su plantilla (`Hello "/…"!`).
 
 ## Modo de la `StatusBar`
 
@@ -41,7 +44,7 @@ gestion/cuenta.tsx                no para invitado
 ## Search params
 
 - **`validateSearch` con un esquema Zod.** Zod 4 implementa Standard Schema: se pasa tal cual, sin adaptador. Si el esquema lo comparten varias rutas o componentes, va a `features/<tema>/search.ts`.
-- **Cada campo con `.catch()`:** una URL mal escrita cae en el valor por defecto en vez de romper la página. `page` con `z.coerce.number().int().min(1).catch(1)`; los opcionales con `.optional().catch(undefined)`.
+- **Cada campo con `.catch()`:** una URL mal escrita cae en el valor por defecto en vez de romper la página. `page` con `z.coerce.number().int().min(1).default(1).catch(1)` (sin `.default`, `page` sería obligatorio en cada enlace y `redirect`: la entrada de `coerce` es `unknown` y `.catch()` no la vuelve opcional); los opcionales con `.optional().catch(undefined)`.
 - **Los valores por defecto no se escriben en la URL:** `search: { middlewares: [stripSearchParams(defaults)] }` (`/gestion/libros`, no `/gestion/libros?page=1`).
 - **Nombres:** los de la API (`q`, `authorId`, `genreId`, `sagaId`, `loaned`); los que solo son de la interfaz, en inglés (`page`, `scope`).
 
@@ -52,13 +55,13 @@ const bookSearchSchema = z.object({
   genreId: z.uuid().optional().catch(undefined),
   sagaId: z.uuid().optional().catch(undefined),
   loaned: z.boolean().optional().catch(undefined),
-  page: z.coerce.number().int().min(1).catch(1),
+  page: z.coerce.number().int().min(1).default(1).catch(1),
 });
 ```
 
 ## De la URL a la consulta
 
-- **Una función por listado** convierte los search params en la query de la API: `toBookListQuery(search)` calcula `limit = PAGE_SIZE` (50, el de la API) y `offset = (page - 1) * PAGE_SIZE`, y quita lo vacío (`q: ''`). Vive junto al esquema de search params.
+- **Una función por listado** convierte los search params en la query de la API (`toCatalogListQuery`, `toBookListQuery`): pasa `page` a `limit`/`offset` con `toPageQuery(page, pageSize?)` de `src/lib/pagination.ts` (por defecto `PAGE_SIZE = 50`, el de la API; `offset = (page - 1) * pageSize`). Quita lo vacío (`q: ''`, que la API rechaza). El listado que pagina distinto pasa su tamaño también a `Pagination` (`pageSize`): el catálogo, `CATALOG_PAGE_SIZE = 12`. Vive junto al esquema de search params, en `features/<tema>/search.ts`.
 - **`loaderDeps`** devuelve solo lo que usa el loader: si cambia otra cosa de la URL, el loader no se vuelve a ejecutar.
 
 ## Cambiar filtros
