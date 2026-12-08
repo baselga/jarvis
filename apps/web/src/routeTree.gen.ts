@@ -21,6 +21,9 @@ import { Route as GestionLecturasRouteImport } from './routes/gestion/lecturas'
 import { Route as GestionLibrosRouteRouteImport } from './routes/gestion/libros/route'
 import { Route as GestionUsuariosRouteImport } from './routes/gestion/usuarios'
 import { Route as GestionCatalogoIndexRouteImport } from './routes/gestion/catalogo/index'
+import { Route as GestionCatalogoAutoresRouteImport } from './routes/gestion/catalogo/autores'
+import { Route as GestionCatalogoGenerosRouteImport } from './routes/gestion/catalogo/generos'
+import { Route as GestionCatalogoSagasRouteImport } from './routes/gestion/catalogo/sagas'
 import { Route as GestionLibrosIndexRouteImport } from './routes/gestion/libros/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -83,6 +86,21 @@ const GestionCatalogoIndexRoute = GestionCatalogoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => GestionCatalogoRouteRoute,
 } as any)
+const GestionCatalogoAutoresRoute = GestionCatalogoAutoresRouteImport.update({
+  id: '/autores',
+  path: '/autores',
+  getParentRoute: () => GestionCatalogoRouteRoute,
+} as any)
+const GestionCatalogoGenerosRoute = GestionCatalogoGenerosRouteImport.update({
+  id: '/generos',
+  path: '/generos',
+  getParentRoute: () => GestionCatalogoRouteRoute,
+} as any)
+const GestionCatalogoSagasRoute = GestionCatalogoSagasRouteImport.update({
+  id: '/sagas',
+  path: '/sagas',
+  getParentRoute: () => GestionCatalogoRouteRoute,
+} as any)
 const GestionLibrosIndexRoute = GestionLibrosIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -101,6 +119,9 @@ export interface FileRoutesByFullPath {
   '/gestion/lecturas': typeof GestionLecturasRoute
   '/gestion/usuarios': typeof GestionUsuariosRoute
   '/gestion/': typeof GestionIndexRoute
+  '/gestion/catalogo/autores': typeof GestionCatalogoAutoresRoute
+  '/gestion/catalogo/generos': typeof GestionCatalogoGenerosRoute
+  '/gestion/catalogo/sagas': typeof GestionCatalogoSagasRoute
   '/gestion/catalogo/': typeof GestionCatalogoIndexRoute
   '/gestion/libros/': typeof GestionLibrosIndexRoute
 }
@@ -113,6 +134,9 @@ export interface FileRoutesByTo {
   '/gestion/lecturas': typeof GestionLecturasRoute
   '/gestion/usuarios': typeof GestionUsuariosRoute
   '/gestion': typeof GestionIndexRoute
+  '/gestion/catalogo/autores': typeof GestionCatalogoAutoresRoute
+  '/gestion/catalogo/generos': typeof GestionCatalogoGenerosRoute
+  '/gestion/catalogo/sagas': typeof GestionCatalogoSagasRoute
   '/gestion/catalogo': typeof GestionCatalogoIndexRoute
   '/gestion/libros': typeof GestionLibrosIndexRoute
 }
@@ -129,6 +153,9 @@ export interface FileRoutesById {
   '/gestion/lecturas': typeof GestionLecturasRoute
   '/gestion/usuarios': typeof GestionUsuariosRoute
   '/gestion/': typeof GestionIndexRoute
+  '/gestion/catalogo/autores': typeof GestionCatalogoAutoresRoute
+  '/gestion/catalogo/generos': typeof GestionCatalogoGenerosRoute
+  '/gestion/catalogo/sagas': typeof GestionCatalogoSagasRoute
   '/gestion/catalogo/': typeof GestionCatalogoIndexRoute
   '/gestion/libros/': typeof GestionLibrosIndexRoute
 }
@@ -146,6 +173,9 @@ export interface FileRouteTypes {
     | '/gestion/lecturas'
     | '/gestion/usuarios'
     | '/gestion/'
+    | '/gestion/catalogo/autores'
+    | '/gestion/catalogo/generos'
+    | '/gestion/catalogo/sagas'
     | '/gestion/catalogo/'
     | '/gestion/libros/'
   fileRoutesByTo: FileRoutesByTo
@@ -158,6 +188,9 @@ export interface FileRouteTypes {
     | '/gestion/lecturas'
     | '/gestion/usuarios'
     | '/gestion'
+    | '/gestion/catalogo/autores'
+    | '/gestion/catalogo/generos'
+    | '/gestion/catalogo/sagas'
     | '/gestion/catalogo'
     | '/gestion/libros'
   id:
@@ -173,6 +206,9 @@ export interface FileRouteTypes {
     | '/gestion/lecturas'
     | '/gestion/usuarios'
     | '/gestion/'
+    | '/gestion/catalogo/autores'
+    | '/gestion/catalogo/generos'
+    | '/gestion/catalogo/sagas'
     | '/gestion/catalogo/'
     | '/gestion/libros/'
   fileRoutesById: FileRoutesById
@@ -271,6 +307,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GestionCatalogoIndexRouteImport
       parentRoute: typeof GestionCatalogoRouteRoute
     }
+    '/gestion/catalogo/autores': {
+      id: '/gestion/catalogo/autores'
+      path: '/autores'
+      fullPath: '/gestion/catalogo/autores'
+      preLoaderRoute: typeof GestionCatalogoAutoresRouteImport
+      parentRoute: typeof GestionCatalogoRouteRoute
+    }
+    '/gestion/catalogo/generos': {
+      id: '/gestion/catalogo/generos'
+      path: '/generos'
+      fullPath: '/gestion/catalogo/generos'
+      preLoaderRoute: typeof GestionCatalogoGenerosRouteImport
+      parentRoute: typeof GestionCatalogoRouteRoute
+    }
+    '/gestion/catalogo/sagas': {
+      id: '/gestion/catalogo/sagas'
+      path: '/sagas'
+      fullPath: '/gestion/catalogo/sagas'
+      preLoaderRoute: typeof GestionCatalogoSagasRouteImport
+      parentRoute: typeof GestionCatalogoRouteRoute
+    }
     '/gestion/libros/': {
       id: '/gestion/libros/'
       path: '/'
@@ -282,10 +339,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface GestionCatalogoRouteRouteChildren {
+  GestionCatalogoAutoresRoute: typeof GestionCatalogoAutoresRoute
+  GestionCatalogoGenerosRoute: typeof GestionCatalogoGenerosRoute
+  GestionCatalogoSagasRoute: typeof GestionCatalogoSagasRoute
   GestionCatalogoIndexRoute: typeof GestionCatalogoIndexRoute
 }
 
 const GestionCatalogoRouteRouteChildren: GestionCatalogoRouteRouteChildren = {
+  GestionCatalogoAutoresRoute: GestionCatalogoAutoresRoute,
+  GestionCatalogoGenerosRoute: GestionCatalogoGenerosRoute,
+  GestionCatalogoSagasRoute: GestionCatalogoSagasRoute,
   GestionCatalogoIndexRoute: GestionCatalogoIndexRoute,
 }
 

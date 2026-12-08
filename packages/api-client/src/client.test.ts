@@ -184,3 +184,32 @@ describe('auth', () => {
     await expect(me()).resolves.toEqual({ user });
   });
 });
+
+describe('catálogo (authors, genres, sagas)', () => {
+  const api = createApiClient({ baseUrl: '/api' });
+  const id = '00000000-0000-4000-8000-000000000002';
+  const query = { limit: 12, offset: 0, q: 'asim' };
+
+  // Las 12 funciones: los tres recursos son iguales salvo la ruta.
+  const cases = (['authors', 'genres', 'sagas'] as const).flatMap(
+    (kind) =>
+      [
+        [`${kind}.list`, () => api[kind].list(query), 'GET', `/${kind}?limit=12&offset=0&q=asim`],
+        [`${kind}.create`, () => api[kind].create({ name: 'X' }), 'POST', `/${kind}`],
+        [`${kind}.update`, () => api[kind].update(id, { name: 'X' }), 'PATCH', `/${kind}/${id}`],
+        [`${kind}.delete`, () => api[kind].delete(id), 'DELETE', `/${kind}/${id}`],
+      ] as const,
+  );
+
+  it.each(cases)('%s llama a %s %s', async (_name, call, method, path) => {
+    fetchMock.mockResolvedValue(json({}));
+    await call();
+    expect(lastCall()).toMatchObject({ url: `/api${path}`, init: { method } });
+  });
+
+  it('codifica el id en la ruta', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    await api.authors.delete('a/b?c');
+    expect(lastCall().url).toBe('/api/authors/a%2Fb%3Fc');
+  });
+});

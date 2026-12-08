@@ -30,12 +30,17 @@ src/routes/           Rutas por ficheros (segmentos en español). Finas: params,
                       __root.tsx: layout raíz, 404 y <Toaster> (aquí y no en main.tsx: los tests, que montan el router, ven los avisos). (4; Toaster en 5)
                       estado.tsx: diagnóstico público (`/health` de la API por el proxy). (4)
                       muestrario.tsx: catálogo de componentes, solo en desarrollo. (5)
-                      gestion/: catalogo/, lecturas, usuarios y cuenta, provisionales con su staticData.mode y sus guardas por rol. (7)
+                      gestion/: lecturas, usuarios y cuenta, provisionales con su staticData.mode y sus guardas por rol (7);
+                      catalogo/: layout con Sidebar y contadores, una ruta fina por tipo (autores, generos, sagas). (8)
 src/features/<tema>/  health (4), showcase (muestrario, 5), session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
                       session: queries.ts (sessionQuery, useSession, useLogin, useLogout), login-destination.ts (destino tras el login,
                       mismo origen y nunca /login), login-form.ts, components/ (LoginPage, LoginForm). (6)
                       queries.ts (queryOptions + hooks de mutación), components/, <x>-form.ts (esquema de
                       formulario y conversión a la petición), search.ts (esquema de search params si se comparte).
+                      catalog: catalog-config.ts (CatalogKind y textos, ruta y filtro de libros por tipo), queries.ts (genérico
+                      por tipo, ver docs/datos.md), search.ts, catalog-name-form.ts, components/ (CatalogPage, CatalogTable,
+                      CatalogRenameRow, CatalogCreateForm). (8)
+                      books: search.ts (bookSearchSchema; 8, el resto en 9–12).
 src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn) y native-select.tsx. (5)
 src/components/layout/ Maquetación propia: AuthLayout (6), StatusBar (6 solo el modo; 7 la completa), AppShell, TopNav, Sidebar (7),
                       Panel, PageHeader (5). AppShell, TopNav y StatusBar son presentacionales: usuario, logout y modo
@@ -45,7 +50,8 @@ src/components/       Otros compartidos propios: lavi-sprite (5), route-error (6
                       description-list (10), combobox (11). Inventario en docs/diseno.md.
 src/lib/              api.ts (instancia del cliente, 4), query-client.ts (createQueryClient({ onUnauthorized, retry? }), 4; errores
                       y `Register` del meta en 6), errors.ts (isApiError, errorMessage; 6),
-                      permissions.ts (Action, can, roleLabels; 7), zod.ts (5), utils.ts (cn, 5).
+                      permissions.ts (Action, can, roleLabels; 7), zod.ts (5), utils.ts (cn, 5),
+                      pagination.ts (PAGE_SIZE, toPageQuery, pageItems; 8).
 src/test/             setup.ts, server.ts (MSW), render.tsx (helpers), fixtures.ts (usuarios por rol). (4; fixtures en 6)
 src/index.css         Tailwind y tema (@theme), según docs/diseno.md. (4; tema en 5)
 components.json       Configuración de shadcn (estilo, rutas de `shadcn add`, alias). (5)
@@ -86,7 +92,7 @@ docs/                 Guías por tema (ver la tabla de arriba).
 
 - Vitest + Testing Library + MSW, archivo junto al código (`foo.tsx` → `foo.test.tsx`).
 - MSW intercepta `fetch` en la red: el test usa el api-client, Query y el router reales; solo cambia la respuesta. `onUnhandledFrame: 'error'` (una petición sin handler rompe el test; en msw 3 ya no se llama `onUnhandledRequest`) y handlers por defecto en `src/test/server.ts`; cada test sobrescribe los suyos con `server.use(…)`.
-- `QueryClient` nuevo por test, de `createQueryClient` con `retry: false` y el mismo `redirectToLogin` que la app: `renderRoute(path)` de `src/test/render.tsx` monta la app entera en esa URL (historial en memoria) y devuelve lo de `render` y el `router` (el `queryClient`, en `router.options.context.queryClient`). Usuarios por rol en `src/test/fixtures.ts`; `GET /api/auth/me` responde por defecto con el adulto.
+- `QueryClient` nuevo por test, de `createQueryClient` con `retry: false` y el mismo `redirectToLogin` que la app: `renderRoute(path)` de `src/test/render.tsx` monta la app entera en esa URL (historial en memoria) y devuelve lo de `render` y el `router` (el `queryClient`, en `router.options.context.queryClient`). Usuarios por rol en `src/test/fixtures.ts`; `GET /api/auth/me` responde por defecto con el adulto, y los listados de autores, géneros y sagas, vacíos (los pide cualquier ruta del catálogo).
 - **Los tests de rutas van en la feature** (`features/session/session-routes.test.tsx`) o junto a un componente de layout (`components/layout/app-shell.test.tsx`), nunca en `src/routes/`: el plugin del router trataría el archivo de test como una ruta.
 - Buscar por rol y texto accesible (`getByRole`, `getByLabelText`), sin snapshots.
 - Qué se prueba: lo que fija el plan de la fase (sesión y `401` en la tarea 6, permisos en la 7) y lógica pura que lo merezca (p. ej. las conversiones de `<x>-form.ts`).
