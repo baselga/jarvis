@@ -1,6 +1,6 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { createFileRoute, Outlet, redirect, useMatches } from '@tanstack/react-router';
 
-import { Button } from '@/components/ui/button';
+import { AppShell } from '@/components/layout/app-shell';
 import { sessionQuery, useLogout, useSession } from '@/features/session/queries';
 import { isApiError } from '@/lib/errors';
 
@@ -20,21 +20,21 @@ export const Route = createFileRoute('/gestion')({
   component: GestionLayout,
 });
 
-// Provisional: lo sustituye `AppShell` en la tarea 7.
+// El modo de la `StatusBar` sale del `staticData` de la coincidencia más profunda que lo tenga.
 function GestionLayout() {
   const user = useSession();
   const logout = useLogout();
+  const mode = useMatches({
+    select: (matches) => matches.findLast((match) => match.staticData.mode)?.staticData.mode,
+  });
   return (
-    <>
-      <div className="flex items-center justify-end gap-3 border-b border-border px-4 py-2 text-xs text-muted-foreground">
-        <span>
-          {user.name} · {user.role}
-        </span>
-        <Button variant="outline" disabled={logout.isPending} onClick={() => logout.mutate()}>
-          {logout.isPending ? 'saliendo…' : 'salir'}
-        </Button>
-      </div>
+    <AppShell
+      user={user}
+      mode={mode}
+      onLogout={() => logout.mutate()}
+      loggingOut={logout.isPending}
+    >
       <Outlet />
-    </>
+    </AppShell>
   );
 }

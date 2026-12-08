@@ -6,7 +6,7 @@ Objetivos, arquitectura y fases completos: `docs/PLAN.md` (léelo solo al empeza
 Estado del proyecto: `docs/fases/fase-N.md` (un resumen por fase terminada).
 Deuda técnica y mejoras pendientes: `docs/deuda.md` (apunta ahí lo que se deja para más adelante).
 Fase activa: 2
-Tarea activa: ninguna (siguiente: 7)
+Tarea activa: ninguna (siguiente: 8)
 
 ## Forma de trabajar
 

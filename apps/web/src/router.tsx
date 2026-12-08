@@ -33,4 +33,8 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: AppRouter;
   }
+  // Datos fijos de cada ruta; `mode` es el modo de la `StatusBar` (gana la coincidencia más profunda).
+  interface StaticDataRouteOption {
+    mode?: string;
+  }
 }
