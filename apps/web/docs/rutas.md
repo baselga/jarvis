@@ -12,12 +12,14 @@ index.tsx                         → redirect a /gestion/libros (hasta la fase 
 estado.tsx                        diagnóstico, público: el /health de la API por el proxy
 muestrario.tsx                    catálogo de componentes; beforeLoad: notFound() fuera de desarrollo
 login.tsx                         search { redirect? }; con sesión → redirect al destino
-gestion/route.tsx                 beforeLoad: sesión (ver abajo); AppShell + <Outlet>
+gestion/route.tsx                 beforeLoad: sesión (ver abajo); AppShell + <main> con <Outlet>
 gestion/index.tsx                 → redirect a /gestion/libros
+gestion/libros/route.tsx          staticData { mode: 'libros' }; sin component (pinta <Outlet>)
 gestion/libros/index.tsx          listado (search: q, authorId, genreId, sagaId, loaned, page)
 gestion/libros/nuevo.tsx          alta
 gestion/libros/$bookId/index.tsx  ficha
 gestion/libros/$bookId/editar.tsx edición
+gestion/catalogo/route.tsx        staticData { mode: 'catálogo' }; sin component
 gestion/catalogo/index.tsx        → redirect a autores
 gestion/catalogo/autores.tsx      una ruta fina por tipo que pasa su configuración a la
 gestion/catalogo/generos.tsx      pantalla genérica de features/catalog (search tipado por
@@ -28,7 +30,13 @@ gestion/cuenta.tsx                no para invitado
 ```
 
 - **Rutas finas:** el archivo de ruta declara params, `validateSearch`, `beforeLoad`, `loader` y una página que compone componentes de `features/<tema>/`. La lógica y los componentes grandes van a la feature.
+- **El `<main>` lo pone el layout de `/gestion`:** las páginas pintan un `div` con su relleno (las que llevan `Sidebar` lo necesitan pegado al borde).
 - **`routeTree.gen.ts`** lo genera el plugin de Vite al guardar: no se edita a mano.
+
+## Modo de la `StatusBar`
+
+- Cada sección lo declara en su ruta con `staticData: { mode: 'libros' }` (tipado en `router.tsx` ampliando `StaticDataRouteOption`). Si la sección tiene subrutas, va en su `route.tsx` y las hijas (ficha, nuevo, editar) lo heredan sin repetirlo.
+- El layout de `/gestion` lo lee con `useMatches` y se queda con el de la coincidencia más profunda que lo tenga.
 
 ## Search params
 
@@ -77,7 +85,7 @@ export const Route = createFileRoute('/gestion/libros/')({
 ## Sesión y guardas
 
 - **`gestion/route.tsx`**, en `beforeLoad`: `await context.queryClient.ensureQueryData(sessionQuery)`. Si falla con un `401` (`isApiError(error, 401)`), `throw redirect({ to: '/login', search: { redirect: location.href } })`; cualquier otro error se relanza. Si va bien, devuelve `{ user }`, que queda en el contexto de las rutas hijas.
-- **Rutas por rol** (`usuarios`, `cuenta`): en su `beforeLoad`, `can(context.user.role, acción)`; si no, `throw redirect({ to: '/gestion/libros' })`.
+- **Rutas por rol** (`usuarios` con `users:manage`, `cuenta` con `account:edit`): en su `beforeLoad`, `if (!can(context.user.role, acción)) throw redirect({ to: '/gestion/libros' })`.
 - **Los componentes no leen el usuario del contexto** (es una foto del momento de navegar): usan `useSession()` de `features/session/`, que lee la consulta `['session']` y ve, p. ej., un cambio de nombre.
 - `sessionQuery` lleva `meta: { handles401: true }`: el `401` de su primera carga lo resuelve el `beforeLoad`, no la vía global. Si ya tiene datos (se refresca al volver a la pestaña o tras invalidarla), su `401` sí va por la vía global al login (ver `datos.md`).
 

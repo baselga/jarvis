@@ -49,7 +49,7 @@ describe('guarda de /gestion', () => {
   it('con sesión, muestra /gestion/libros y quién eres', async () => {
     const { findByRole, getByText, router } = renderRoute('/gestion/libros');
     expect(await findByRole('heading', { name: '~/libros' })).toBeInTheDocument();
-    expect(getByText('Luis · adult')).toBeInTheDocument();
+    expect(getByText('Luis · adulto')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/gestion/libros');
   });
 });
@@ -106,7 +106,7 @@ describe('formulario de login', () => {
     const screen = renderRoute('/login');
     await submit(screen);
     expect(await screen.findByRole('heading', { name: '~/libros' })).toBeInTheDocument();
-    expect(screen.getByText('Luis · adult')).toBeInTheDocument();
+    expect(screen.getByText('Luis · adulto')).toBeInTheDocument();
     expect(screen.router.state.location.pathname).toBe('/gestion/libros');
     expect(calls.me).toBe(1); // solo la de la guarda de `/login`
   });
@@ -158,6 +158,15 @@ describe('formulario de login', () => {
 });
 
 describe('logout', () => {
+  // «salir» está en el menú de sesión del `TopNav`.
+  async function clickLogout(
+    user: ReturnType<typeof userEvent.setup>,
+    screen: ReturnType<typeof renderRoute>,
+  ) {
+    await user.click(await screen.findByRole('button', { name: /Luis/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'salir' }));
+  }
+
   it('«salir» cierra la sesión, lleva a /login y vacía la caché', async () => {
     let loggedIn = true;
     const calls = { me: 0, logout: 0 };
@@ -174,7 +183,7 @@ describe('logout', () => {
     );
     const user = userEvent.setup();
     const screen = renderRoute('/gestion/libros');
-    await user.click(await screen.findByRole('button', { name: 'salir' }));
+    await clickLogout(user, screen);
     expect(await screen.findByRole('heading', { name: 'iniciar sesión' })).toBeInTheDocument();
     expect(screen.router.state.location.pathname).toBe('/login');
     expect(calls.logout).toBe(1);
@@ -190,9 +199,9 @@ describe('logout', () => {
     server.use(http.post('/api/auth/logout', () => new HttpResponse(null, { status: 503 })));
     const user = userEvent.setup();
     const screen = renderRoute('/gestion/libros');
-    await user.click(await screen.findByRole('button', { name: 'salir' }));
+    await clickLogout(user, screen);
     expect(await screen.findByText('Jarvis no responde, prueba en un momento')).toBeInTheDocument();
     expect(screen.router.state.location.pathname).toBe('/gestion/libros');
-    expect(screen.getByText('Luis · adult')).toBeInTheDocument();
+    expect(screen.getByText('Luis · adulto')).toBeInTheDocument();
   });
 });

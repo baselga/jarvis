@@ -15,6 +15,12 @@ import { Route as GestionRouteRouteImport } from './routes/gestion/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MuestrarioRouteImport } from './routes/muestrario'
 import { Route as GestionIndexRouteImport } from './routes/gestion/index'
+import { Route as GestionCatalogoRouteRouteImport } from './routes/gestion/catalogo/route'
+import { Route as GestionCuentaRouteImport } from './routes/gestion/cuenta'
+import { Route as GestionLecturasRouteImport } from './routes/gestion/lecturas'
+import { Route as GestionLibrosRouteRouteImport } from './routes/gestion/libros/route'
+import { Route as GestionUsuariosRouteImport } from './routes/gestion/usuarios'
+import { Route as GestionCatalogoIndexRouteImport } from './routes/gestion/catalogo/index'
 import { Route as GestionLibrosIndexRouteImport } from './routes/gestion/libros/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,10 +53,40 @@ const GestionIndexRoute = GestionIndexRouteImport.update({
   path: '/',
   getParentRoute: () => GestionRouteRoute,
 } as any)
-const GestionLibrosIndexRoute = GestionLibrosIndexRouteImport.update({
-  id: '/libros/',
-  path: '/libros/',
+const GestionCatalogoRouteRoute = GestionCatalogoRouteRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
   getParentRoute: () => GestionRouteRoute,
+} as any)
+const GestionCuentaRoute = GestionCuentaRouteImport.update({
+  id: '/cuenta',
+  path: '/cuenta',
+  getParentRoute: () => GestionRouteRoute,
+} as any)
+const GestionLecturasRoute = GestionLecturasRouteImport.update({
+  id: '/lecturas',
+  path: '/lecturas',
+  getParentRoute: () => GestionRouteRoute,
+} as any)
+const GestionLibrosRouteRoute = GestionLibrosRouteRouteImport.update({
+  id: '/libros',
+  path: '/libros',
+  getParentRoute: () => GestionRouteRoute,
+} as any)
+const GestionUsuariosRoute = GestionUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => GestionRouteRoute,
+} as any)
+const GestionCatalogoIndexRoute = GestionCatalogoIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GestionCatalogoRouteRoute,
+} as any)
+const GestionLibrosIndexRoute = GestionLibrosIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GestionLibrosRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -59,7 +95,13 @@ export interface FileRoutesByFullPath {
   '/estado': typeof EstadoRoute
   '/login': typeof LoginRoute
   '/muestrario': typeof MuestrarioRoute
+  '/gestion/catalogo': typeof GestionCatalogoRouteRouteWithChildren
+  '/gestion/libros': typeof GestionLibrosRouteRouteWithChildren
+  '/gestion/cuenta': typeof GestionCuentaRoute
+  '/gestion/lecturas': typeof GestionLecturasRoute
+  '/gestion/usuarios': typeof GestionUsuariosRoute
   '/gestion/': typeof GestionIndexRoute
+  '/gestion/catalogo/': typeof GestionCatalogoIndexRoute
   '/gestion/libros/': typeof GestionLibrosIndexRoute
 }
 export interface FileRoutesByTo {
@@ -67,7 +109,11 @@ export interface FileRoutesByTo {
   '/estado': typeof EstadoRoute
   '/login': typeof LoginRoute
   '/muestrario': typeof MuestrarioRoute
+  '/gestion/cuenta': typeof GestionCuentaRoute
+  '/gestion/lecturas': typeof GestionLecturasRoute
+  '/gestion/usuarios': typeof GestionUsuariosRoute
   '/gestion': typeof GestionIndexRoute
+  '/gestion/catalogo': typeof GestionCatalogoIndexRoute
   '/gestion/libros': typeof GestionLibrosIndexRoute
 }
 export interface FileRoutesById {
@@ -77,7 +123,13 @@ export interface FileRoutesById {
   '/estado': typeof EstadoRoute
   '/login': typeof LoginRoute
   '/muestrario': typeof MuestrarioRoute
+  '/gestion/catalogo': typeof GestionCatalogoRouteRouteWithChildren
+  '/gestion/libros': typeof GestionLibrosRouteRouteWithChildren
+  '/gestion/cuenta': typeof GestionCuentaRoute
+  '/gestion/lecturas': typeof GestionLecturasRoute
+  '/gestion/usuarios': typeof GestionUsuariosRoute
   '/gestion/': typeof GestionIndexRoute
+  '/gestion/catalogo/': typeof GestionCatalogoIndexRoute
   '/gestion/libros/': typeof GestionLibrosIndexRoute
 }
 export interface FileRouteTypes {
@@ -88,11 +140,26 @@ export interface FileRouteTypes {
     | '/estado'
     | '/login'
     | '/muestrario'
+    | '/gestion/catalogo'
+    | '/gestion/libros'
+    | '/gestion/cuenta'
+    | '/gestion/lecturas'
+    | '/gestion/usuarios'
     | '/gestion/'
+    | '/gestion/catalogo/'
     | '/gestion/libros/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/estado' | '/login' | '/muestrario' | '/gestion' | '/gestion/libros'
+    | '/'
+    | '/estado'
+    | '/login'
+    | '/muestrario'
+    | '/gestion/cuenta'
+    | '/gestion/lecturas'
+    | '/gestion/usuarios'
+    | '/gestion'
+    | '/gestion/catalogo'
+    | '/gestion/libros'
   id:
     | '__root__'
     | '/'
@@ -100,7 +167,13 @@ export interface FileRouteTypes {
     | '/estado'
     | '/login'
     | '/muestrario'
+    | '/gestion/catalogo'
+    | '/gestion/libros'
+    | '/gestion/cuenta'
+    | '/gestion/lecturas'
+    | '/gestion/usuarios'
     | '/gestion/'
+    | '/gestion/catalogo/'
     | '/gestion/libros/'
   fileRoutesById: FileRoutesById
 }
@@ -156,24 +229,96 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GestionIndexRouteImport
       parentRoute: typeof GestionRouteRoute
     }
+    '/gestion/catalogo': {
+      id: '/gestion/catalogo'
+      path: '/catalogo'
+      fullPath: '/gestion/catalogo'
+      preLoaderRoute: typeof GestionCatalogoRouteRouteImport
+      parentRoute: typeof GestionRouteRoute
+    }
+    '/gestion/cuenta': {
+      id: '/gestion/cuenta'
+      path: '/cuenta'
+      fullPath: '/gestion/cuenta'
+      preLoaderRoute: typeof GestionCuentaRouteImport
+      parentRoute: typeof GestionRouteRoute
+    }
+    '/gestion/lecturas': {
+      id: '/gestion/lecturas'
+      path: '/lecturas'
+      fullPath: '/gestion/lecturas'
+      preLoaderRoute: typeof GestionLecturasRouteImport
+      parentRoute: typeof GestionRouteRoute
+    }
+    '/gestion/libros': {
+      id: '/gestion/libros'
+      path: '/libros'
+      fullPath: '/gestion/libros'
+      preLoaderRoute: typeof GestionLibrosRouteRouteImport
+      parentRoute: typeof GestionRouteRoute
+    }
+    '/gestion/usuarios': {
+      id: '/gestion/usuarios'
+      path: '/usuarios'
+      fullPath: '/gestion/usuarios'
+      preLoaderRoute: typeof GestionUsuariosRouteImport
+      parentRoute: typeof GestionRouteRoute
+    }
+    '/gestion/catalogo/': {
+      id: '/gestion/catalogo/'
+      path: '/'
+      fullPath: '/gestion/catalogo/'
+      preLoaderRoute: typeof GestionCatalogoIndexRouteImport
+      parentRoute: typeof GestionCatalogoRouteRoute
+    }
     '/gestion/libros/': {
       id: '/gestion/libros/'
-      path: '/libros'
+      path: '/'
       fullPath: '/gestion/libros/'
       preLoaderRoute: typeof GestionLibrosIndexRouteImport
-      parentRoute: typeof GestionRouteRoute
+      parentRoute: typeof GestionLibrosRouteRoute
     }
   }
 }
 
-interface GestionRouteRouteChildren {
-  GestionIndexRoute: typeof GestionIndexRoute
+interface GestionCatalogoRouteRouteChildren {
+  GestionCatalogoIndexRoute: typeof GestionCatalogoIndexRoute
+}
+
+const GestionCatalogoRouteRouteChildren: GestionCatalogoRouteRouteChildren = {
+  GestionCatalogoIndexRoute: GestionCatalogoIndexRoute,
+}
+
+const GestionCatalogoRouteRouteWithChildren =
+  GestionCatalogoRouteRoute._addFileChildren(GestionCatalogoRouteRouteChildren)
+
+interface GestionLibrosRouteRouteChildren {
   GestionLibrosIndexRoute: typeof GestionLibrosIndexRoute
 }
 
-const GestionRouteRouteChildren: GestionRouteRouteChildren = {
-  GestionIndexRoute: GestionIndexRoute,
+const GestionLibrosRouteRouteChildren: GestionLibrosRouteRouteChildren = {
   GestionLibrosIndexRoute: GestionLibrosIndexRoute,
+}
+
+const GestionLibrosRouteRouteWithChildren =
+  GestionLibrosRouteRoute._addFileChildren(GestionLibrosRouteRouteChildren)
+
+interface GestionRouteRouteChildren {
+  GestionCatalogoRouteRoute: typeof GestionCatalogoRouteRouteWithChildren
+  GestionLibrosRouteRoute: typeof GestionLibrosRouteRouteWithChildren
+  GestionCuentaRoute: typeof GestionCuentaRoute
+  GestionLecturasRoute: typeof GestionLecturasRoute
+  GestionUsuariosRoute: typeof GestionUsuariosRoute
+  GestionIndexRoute: typeof GestionIndexRoute
+}
+
+const GestionRouteRouteChildren: GestionRouteRouteChildren = {
+  GestionCatalogoRouteRoute: GestionCatalogoRouteRouteWithChildren,
+  GestionLibrosRouteRoute: GestionLibrosRouteRouteWithChildren,
+  GestionCuentaRoute: GestionCuentaRoute,
+  GestionLecturasRoute: GestionLecturasRoute,
+  GestionUsuariosRoute: GestionUsuariosRoute,
+  GestionIndexRoute: GestionIndexRoute,
 }
 
 const GestionRouteRouteWithChildren = GestionRouteRoute._addFileChildren(

@@ -6,7 +6,9 @@ import { toast } from 'sonner';
 import { LaviSprite } from '@/components/lavi-sprite';
 import { PageHeader } from '@/components/layout/page-header';
 import { Panel } from '@/components/layout/panel';
+import { Sidebar, SidebarLink, SidebarNav } from '@/components/layout/sidebar';
 import { StatusBar } from '@/components/layout/status-bar';
+import { TopNav } from '@/components/layout/top-nav';
 import { RouteError } from '@/components/route-error';
 import {
   AlertDialog,
@@ -62,7 +64,9 @@ export function ShowcasePage() {
       <ToastsSection />
       <PanelsSection />
       <PageHeaderSection />
+      <TopNavSection />
       <StatusBarSection />
+      <SidebarSection />
       <RouteErrorSection />
       <LaviSection />
     </main>
@@ -326,7 +330,7 @@ function ConfirmSection() {
   );
 }
 
-// El menú de sesión del canvas; en la tarea 7 lo abre el `TopNav`.
+// El menú de sesión del canvas, suelto; en la app lo abre el `TopNav`.
 function MenuSection() {
   return (
     <ShowcaseSection title="menú">
@@ -421,11 +425,49 @@ function PageHeaderSection() {
   );
 }
 
+// Sin logout real: «salir» no hace nada. Ninguna pestaña sale activa (no estamos en `/gestion`).
+function TopNavSection() {
+  return (
+    <ShowcaseSection title="barra de navegación">
+      <p className="text-xs text-muted-foreground">admin</p>
+      <TopNav user={{ name: 'Dani', role: 'admin' }} onLogout={() => {}} />
+      <p className="text-xs text-muted-foreground">invitado</p>
+      <TopNav user={{ name: 'Eva', role: 'guest' }} onLogout={() => {}} />
+    </ShowcaseSection>
+  );
+}
+
 // `AuthLayout` no tiene sección: ocupa la pantalla entera y se revisa en `/login`.
 function StatusBarSection() {
   return (
     <ShowcaseSection title="barra de estado">
       <StatusBar mode="login" />
+      <StatusBar mode="libros" user={{ name: 'Luis', role: 'adult' }} />
+      <StatusBar mode="libros" user={{ name: 'Eva', role: 'guest' }} />
+    </ShowcaseSection>
+  );
+}
+
+// «autores» apunta aquí para enseñar el enlace activo; los demás, a rutas que existen.
+function SidebarSection() {
+  return (
+    <ShowcaseSection title="lateral">
+      <div className="flex flex-col border md:flex-row">
+        <Sidebar label="Páginas" path="~/catálogo · páginas">
+          <SidebarNav label="Páginas">
+            <SidebarLink to="/muestrario" count={42}>
+              autores
+            </SidebarLink>
+            <SidebarLink to="/gestion/catalogo" count={12}>
+              géneros
+            </SidebarLink>
+            <SidebarLink to="/gestion/lecturas" count={7}>
+              sagas
+            </SidebarLink>
+          </SidebarNav>
+        </Sidebar>
+        <p className="p-4 text-muted-foreground md:p-5">contenido de la página</p>
+      </div>
     </ShowcaseSection>
   );
 }
