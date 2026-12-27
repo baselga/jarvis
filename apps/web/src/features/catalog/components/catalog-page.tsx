@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { EmptyState } from '@/components/empty-state';
+import { EmptyState, EmptyStateLink } from '@/components/empty-state';
 import { PageHeader } from '@/components/layout/page-header';
 import { Pagination } from '@/components/pagination';
 import { SearchBox } from '@/components/search-box';
@@ -16,8 +16,6 @@ import { type CatalogItem, catalogQueries, useDeleteCatalogItem } from '../queri
 import { CATALOG_PAGE_SIZE, type CatalogSearch, toCatalogListQuery } from '../search';
 import { CatalogCreateForm } from './catalog-create-form';
 import { CatalogTable } from './catalog-table';
-
-const emptyLinkClassName = 'text-primary underline underline-offset-4 hover:text-strong';
 
 // Pantalla genérica de autores, géneros y sagas. La página es la dueña de la fila en edición
 // (una a la vez) y del elemento a borrar; los datos ya están en caché por el loader de la ruta.
@@ -73,13 +71,9 @@ export function CatalogPage({ kind, search }: { kind: CatalogKind; search: Catal
     content = (
       <EmptyState
         action={
-          <Link
-            to="."
-            search={(prev) => ({ ...prev, page: undefined })}
-            className={emptyLinkClassName}
-          >
+          <EmptyStateLink to="." search={(prev) => ({ ...prev, page: undefined })}>
             ir a la primera
-          </Link>
+          </EmptyStateLink>
         }
       >
         Esta página está vacía.
@@ -89,13 +83,9 @@ export function CatalogPage({ kind, search }: { kind: CatalogKind; search: Catal
     content = (
       <EmptyState
         action={
-          <Link
-            to="."
-            search={(prev) => ({ ...prev, q: undefined, page: undefined })}
-            className={emptyLinkClassName}
-          >
+          <EmptyStateLink to="." search={(prev) => ({ ...prev, q: undefined, page: undefined })}>
             quitar búsqueda
-          </Link>
+          </EmptyStateLink>
         }
       >
         {config.noMatch(search.q)}

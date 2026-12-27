@@ -3,7 +3,7 @@
 
 export const PAGE_SIZE = 50; // el valor por defecto de la API
 
-// `pageSize`, para el listado que pagine distinto (el catálogo, de 12 en 12).
+// `pageSize`, para el listado que pagine distinto (el catálogo, de 10 en 10; los libros, también).
 export function toPageQuery(page: number, pageSize = PAGE_SIZE): { limit: number; offset: number } {
   return { limit: pageSize, offset: (page - 1) * pageSize };
 }

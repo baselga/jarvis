@@ -17,9 +17,9 @@ gestion/index.tsx                 → redirect a /gestion/libros
 gestion/libros/route.tsx          staticData { mode: 'libros' }; sin component (pinta <Outlet>)
 gestion/libros/index.tsx          listado (search: q, authorId, genreId, sagaId, loaned, page; bookSearchSchema
                                   de features/books/search.ts, desde la tarea 8 para enlazar desde el catálogo)
-gestion/libros/nuevo.tsx          alta
-gestion/libros/$bookId/index.tsx  ficha
-gestion/libros/$bookId/editar.tsx edición
+gestion/libros/nuevo.tsx          alta (provisional desde la tarea 9; su contenido, en la 12)
+gestion/libros/$bookId/index.tsx  ficha (provisional desde la 9; su contenido, en la 10)
+gestion/libros/$bookId/editar.tsx edición (provisional desde la 9; su contenido, en la 12)
 gestion/catalogo/route.tsx        staticData { mode: 'catálogo' }; layout: Sidebar con los 3 tipos y su
                                   contador (loader: 3 consultas `limit: 1`, solo por `total`) + <Outlet>
 gestion/catalogo/index.tsx        → redirect a autores
@@ -61,7 +61,7 @@ const bookSearchSchema = z.object({
 
 ## De la URL a la consulta
 
-- **Una función por listado** convierte los search params en la query de la API (`toCatalogListQuery`, `toBookListQuery`): pasa `page` a `limit`/`offset` con `toPageQuery(page, pageSize?)` de `src/lib/pagination.ts` (por defecto `PAGE_SIZE = 50`, el de la API; `offset = (page - 1) * pageSize`). Quita lo vacío (`q: ''`, que la API rechaza). El listado que pagina distinto pasa su tamaño también a `Pagination` (`pageSize`): el catálogo, `CATALOG_PAGE_SIZE = 12`. Vive junto al esquema de search params, en `features/<tema>/search.ts`.
+- **Una función por listado** convierte los search params en la query de la API (`toCatalogListQuery`, `toBookListQuery`): pasa `page` a `limit`/`offset` con `toPageQuery(page, pageSize?)` de `src/lib/pagination.ts` (por defecto `PAGE_SIZE = 50`, el de la API; `offset = (page - 1) * pageSize`). Quita lo vacío (`q: ''`, que la API rechaza). El listado que pagina distinto pasa su tamaño también a `Pagination` (`pageSize`): el catálogo, `CATALOG_PAGE_SIZE = 10`, y los libros, `BOOKS_PAGE_SIZE = 10`. Vive junto al esquema de search params, en `features/<tema>/search.ts`.
 - **`loaderDeps`** devuelve solo lo que usa el loader: si cambia otra cosa de la URL, el loader no se vuelve a ejecutar.
 
 ## Cambiar filtros
@@ -81,7 +81,7 @@ export const Route = createFileRoute('/gestion/libros/')({
 ```
 
 - El componente lee con `useSuspenseQuery(bookQueries.list(…))` con las **mismas opciones** que el loader: los datos ya están en caché y no hay estado de carga que tratar.
-- Varias consultas en una ruta: `Promise.all([...ensureQueryData])` (salen en paralelo).
+- Varias consultas en una ruta: `Promise.all([...ensureQueryData])` (salen en paralelo). Así carga `libros/index.tsx` el listado y las opciones de los filtros de autor, género y saga (`bookFilterOptionsQuery(kind)`, `limit: 200`): los desplegables y los chips las leen con `useSuspenseQuery` sin estados de carga.
 - Con `defaultPreload: 'intent'`, pasar el ratón por un `<Link>` ya ejecuta el loader de destino. Con `defaultPreloadStaleTime: 0`, cada preload pasa por el loader y quien decide si pedir es el `staleTime` de Query: una sola caché, en vez de que el router guarde además 30 s su propio resultado.
 - Mientras carga la ruta siguiente se sigue viendo la actual; el `pendingComponent` solo aparece si tarda (por defecto, 1 s).
 

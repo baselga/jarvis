@@ -4,7 +4,8 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { EmptyState } from '@/components/empty-state';
+import { EmptyState, EmptyStateLink } from '@/components/empty-state';
+import { FilterChip } from '@/components/filter-chip';
 import { LaviSprite } from '@/components/lavi-sprite';
 import { PageHeader } from '@/components/layout/page-header';
 import { Panel } from '@/components/layout/panel';
@@ -46,6 +47,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 // Muestrario (`/muestrario`, solo en desarrollo): cada componente con sus variantes, para
 // revisarlos a ojo contra docs/diseno.md. Quien añade un componente añade aquí su sección.
@@ -65,6 +67,8 @@ export function ShowcasePage() {
       <TableSection />
       <SearchBoxSection />
       <PaginationSection />
+      <FilterChipSection />
+      <ToggleGroupSection />
       <EmptyStateSection />
       <PanelsSection />
       <PageHeaderSection />
@@ -438,19 +442,59 @@ function PaginationSection() {
   );
 }
 
+function FilterChipSection() {
+  const [chips, setChips] = useState(['búsqueda: fund', 'prestados', 'género: Ciencia ficción']);
+
+  return (
+    <ShowcaseSection title="chips de filtro">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted-foreground">activos:</span>
+        {chips.map((chip) => (
+          <FilterChip
+            key={chip}
+            removeLabel={`Quitar ${chip}`}
+            onRemove={() => setChips((current) => current.filter((c) => c !== chip))}
+          >
+            {chip}
+          </FilterChip>
+        ))}
+      </div>
+    </ShowcaseSection>
+  );
+}
+
+function ToggleGroupSection() {
+  const [loaned, setLoaned] = useState('all');
+
+  return (
+    <ShowcaseSection title="conmutadores">
+      <p className="text-xs text-muted-foreground">
+        uno elegido siempre (pulsar el elegido no lo quita)
+      </p>
+      <ToggleGroup
+        type="single"
+        aria-label="préstamo"
+        value={loaned}
+        onValueChange={(value) => value !== '' && setLoaned(value)}
+      >
+        <ToggleGroupItem value="all">todos</ToggleGroupItem>
+        <ToggleGroupItem value="loaned">prestados</ToggleGroupItem>
+        <ToggleGroupItem value="available">disponibles</ToggleGroupItem>
+        <ToggleGroupItem value="disabled" disabled>
+          deshabilitado
+        </ToggleGroupItem>
+      </ToggleGroup>
+    </ShowcaseSection>
+  );
+}
+
 function EmptyStateSection() {
   return (
     <ShowcaseSection title="estado vacío">
       <EmptyState action={<Button variant="create">+ nuevo libro</Button>}>
         Aún no hay libros.
       </EmptyState>
-      <EmptyState
-        action={
-          <Button variant="link" asChild>
-            <Link to="/muestrario">quitar filtros</Link>
-          </Button>
-        }
-      >
+      <EmptyState action={<EmptyStateLink to="/muestrario">quitar filtros</EmptyStateLink>}>
         Ningún libro cumple estos filtros.
       </EmptyState>
     </ShowcaseSection>
