@@ -152,7 +152,7 @@ No se usa el `Select` de shadcn (ver `NativeSelect`).
 | `RouteError`      | `route-error.tsx`      | `errorComponent` compartido (ver «Error de ruta» y `datos.md`).                                                                                                                                                         | 6     |
 | `SearchBox`       | `search-box.tsx`       | Caja `surface` con borde `border`: etiqueta «buscar ›» en `primary` y 700 y un `input type="search"` sin borde. En el móvil la etiqueta se queda en «›» (con `aria-label`).                                             | 8     |
 | `Pagination`      | `pagination.tsx`       | `nav aria-label="Páginas"`: «‹ anterior», números de `pageItems` (`lib/pagination.ts`; el actual con relleno `primary`, `aria-current="page"` y sin enlace; «…» en los huecos), «siguiente ›»; a la derecha, «51–100 de 138». Cada página es un `<Link to=".">` que conserva el resto de la URL (cambiar de página es navegar). En los extremos, «anterior» y «siguiente» son texto `muted-foreground`, no enlace. Con una página, solo el rango; con 0, nada. En el móvil, «‹ · actual · ›» (los textos siguen en el nombre accesible, `sr-only`). | 8     |
-| `EmptyState`      | `empty-state.tsx`      | Nota con borde discontinuo `border`. Ver «Estado vacío».                                                                                                                                                                | 8     |
+| `EmptyState`      | `empty-state.tsx`      | Nota con borde discontinuo `border`; su acción de enlace, `EmptyStateLink` (`createLink`, en `primary` y subrayado). Ver «Estado vacío».                                                                                                                                                                | 8     |
 | `ConfirmDialog`   | `confirm-dialog.tsx`   | Sobre `AlertDialog`. Ver «Confirmaciones».                                                                                                                                                                              | 8     |
 | `FilterChip`      | `filter-chip.tsx`      | Borde `primary`, 12 px, texto `strong` y una × de 32 px en `primary` con `aria-label` («Quitar género»). Filtros activos del listado (9) y valores elegidos del `Combobox` (11).                                        | 9     |
 | `Tag`             | `tag.tsx`              | Etiqueta sin acción: borde `border`, 12 px. Géneros en la ficha.                                                                                                                                                        | 10    |
@@ -212,7 +212,7 @@ Cómo se recogen: `formularios.md`. Cómo se ven:
 `EmptyState`, nota con borde discontinuo. Distingue dos casos:
 
 - **Aún no hay nada:** «Aún no hay libros.» y, si el rol puede, la acción de crear (`Button` `create`).
-- **Ningún resultado con estos filtros:** «Ningún libro cumple estos filtros.» y el enlace «quitar filtros».
+- **Ningún resultado con estos filtros:** «Ningún libro cumple estos filtros.» y el enlace «quitar filtros» (`EmptyStateLink`).
 
 ### Solo lectura
 
@@ -253,7 +253,7 @@ Un único punto de corte, `md` (768 px). Por debajo:
 ### Accesibilidad
 
 - Botones y enlaces de verdad: un `<Link>` para navegar, un `<button>` para actuar.
-- `aria-current="page"` en la navegación (pestañas, subsecciones, página actual); `aria-pressed` en los conmutadores (lo pone el `ToggleGroup`).
+- `aria-current="page"` en la navegación (pestañas, subsecciones, página actual); `aria-pressed` en los conmutadores, o `role="radio"` + `aria-checked` en un `ToggleGroup` `type="single"` (lo pone Radix).
 - Foco visible siempre (ver «Bordes, foco y movimiento»).
 - 44 px en todo lo pulsable.
 - Contraste según la tabla de tokens.

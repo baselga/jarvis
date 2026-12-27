@@ -32,6 +32,7 @@ src/routes/           Rutas por ficheros (segmentos en español). Finas: params,
                       muestrario.tsx: catálogo de componentes, solo en desarrollo. (5)
                       gestion/: lecturas, usuarios y cuenta, provisionales con su staticData.mode y sus guardas por rol (7);
                       catalogo/: layout con Sidebar y contadores, una ruta fina por tipo (autores, generos, sagas). (8)
+                      libros/: listado (9); nuevo, $bookId/index y $bookId/editar, provisionales desde la 9 (contenido en 10 y 12).
 src/features/<tema>/  health (4), showcase (muestrario, 5), session (6), catalog (8), books (9–12), loans (13), readings (14), account (15), users (16).
                       session: queries.ts (sessionQuery, useSession, useLogin, useLogout), login-destination.ts (destino tras el login,
                       mismo origen y nunca /login), login-form.ts, components/ (LoginPage, LoginForm). (6)
@@ -40,8 +41,10 @@ src/features/<tema>/  health (4), showcase (muestrario, 5), session (6), catalog
                       catalog: catalog-config.ts (CatalogKind y textos, ruta y filtro de libros por tipo), queries.ts (genérico
                       por tipo, ver docs/datos.md), search.ts, catalog-name-form.ts, components/ (CatalogPage, CatalogTable,
                       CatalogRenameRow, CatalogCreateForm). (8)
-                      books: search.ts (bookSearchSchema; 8, el resto en 9–12).
-src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn) y native-select.tsx. (5)
+                      books: search.ts (bookSearchSchema, 8; toBookListQuery, BOOKS_PAGE_SIZE y helpers de filtros, 9), queries.ts
+                      (bookQueries, bookFilterOptionsQuery; 9), book-filters.ts (catalogFilters, catalogOptionName,
+                      useSetBookFilters: lo que comparten lateral y chips; 9), components/ (BooksPage, BookTable, BookFilters, BookActiveFilters; 9).
+src/components/ui/    shadcn (generado y retocado; kebab-case como lo genera shadcn) y native-select.tsx. (5; toggle y toggle-group, 9)
 src/components/layout/ Maquetación propia: AuthLayout (6), StatusBar (6 solo el modo; 7 la completa), AppShell, TopNav, Sidebar (7),
                       Panel, PageHeader (5). AppShell, TopNav y StatusBar son presentacionales: usuario, logout y modo
                       llegan por props desde el layout de routes/gestion/route.tsx (no dependen de features/session).

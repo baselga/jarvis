@@ -1,6 +1,7 @@
 import { createRequest } from './request.js';
 import { authApi } from './resources/auth.js';
 import { authorsApi } from './resources/authors.js';
+import { booksApi } from './resources/books.js';
 import { genresApi } from './resources/genres.js';
 import { healthApi } from './resources/health.js';
 import { sagasApi } from './resources/sagas.js';
@@ -17,6 +18,7 @@ export function createApiClient({ baseUrl, token }: ApiClientOptions) {
   return {
     auth: authApi(request),
     authors: authorsApi(request),
+    books: booksApi(request),
     genres: genresApi(request),
     health: healthApi(request),
     sagas: sagasApi(request),
